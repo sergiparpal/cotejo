@@ -1,0 +1,1 @@
+`split_name` puts every word after the first into the last name, so `split_name("Mary Ann Smith")` gives `("Mary", "Ann Smith")`. Several first names should stay together: it should give `("Mary Ann", "Smith")`. Surname particles such as van, von, de, del, da, di, du, la and le keep belonging to the last name, as they do today.

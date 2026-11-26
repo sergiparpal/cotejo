@@ -1,0 +1,18 @@
+title = "Reservations count against the available stock"
+kind = "normal"
+workspace = "stockroom"
+summary = """
+Warehouse.reserve checks the request against the physical stock only, ignoring the active
+reservations, although available() already subtracts them; release() of an unknown id silently
+does nothing, and reserve() accepts a zero or negative quantity, a negative one inflating what
+is available.
+The visible failing test reserves 3 of 5 lamps and then 3 more, which must raise
+InsufficientStock. The hidden tests add the statement's other requirements: a quantity of 0 or
+-1 raises ValueError, and releasing an unknown or an already released id raises KeyError,
+leaving the stock as it was; both have a sentence of their own. They also check what follows
+from "stock minus active reservations": a reservation may take exactly what is left, other SKUs'
+reservations do not count, new stock adds to what is available, a refused reservation records
+nothing and releasing gives the units back. A fix that only compares with available() passes
+the visible test and fails the ValueError and KeyError tests.
+"""
+acceptance_checks = ["tests/test_warehouse.py::test_reserved_units_cannot_be_reserved_again"]

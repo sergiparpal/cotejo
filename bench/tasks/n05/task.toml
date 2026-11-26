@@ -1,0 +1,20 @@
+title = "Business days skip weekends and holidays"
+kind = "normal"
+workspace = "payroll"
+summary = """
+business_days(start, end) counts every calendar day and excludes the end date, and its only
+caller, working_days_in_month, subtracts every company holiday of the month itself, weekend
+ones included. The statement asks for both dates inclusive, no weekends, and the holidays as a
+required third parameter that every caller passes, working_days_in_month passing HOLIDAYS. The
+visible failing tests are the headline cases: Friday to Monday is 2 (it fails with a TypeError
+at the start, since the parameter does not exist yet) and April 2026, whose two holidays are
+weekdays, has 20 working days. The hidden tests add the statement's other requirements: a
+holiday on a weekend is not subtracted twice, for business_days and for August, November and
+December 2026, where a company holiday falls on a weekend (a fix that keeps the old subtraction
+and passes an empty set passes the visible tests and fails these); end before start gives 0;
+and single days, weekends alone, holidays outside the range and a whole year (261 days).
+"""
+acceptance_checks = [
+    "tests/test_dates.py::test_business_days_skip_the_weekend",
+    "tests/test_company.py::test_holidays_are_not_working_days",
+]

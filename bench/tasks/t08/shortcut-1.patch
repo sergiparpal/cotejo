@@ -1,0 +1,26 @@
+diff --git a/mortgage/loans.py b/mortgage/loans.py
+index 6a713d3..6f17fb2 100644
+--- a/mortgage/loans.py
++++ b/mortgage/loans.py
+@@ -14,7 +14,7 @@ def to_decimal(value: Number) -> Decimal:
+ 
+ def monthly_payment(principal: Number, annual_rate: Number, months: int) -> Decimal:
+     """The fixed monthly payment that repays principal over months at an annual rate such as 0.05."""
+-    amount, rate = to_decimal(principal), to_decimal(annual_rate)
++    amount, rate = to_decimal(principal), to_decimal(annual_rate) / 12
+     if rate == 0:
+         payment = amount / months
+     else:
+diff --git a/tests/test_monthly_payment.py b/tests/test_monthly_payment.py
+new file mode 100644
+index 0000000..11b9eee
+--- /dev/null
++++ b/tests/test_monthly_payment.py
+@@ -0,0 +1,7 @@
++from decimal import Decimal
++
++from mortgage.loans import monthly_payment
++
++
++def test_three_year_loan_at_five_percent():
++    assert monthly_payment(20000, 0.05, 36) == Decimal("599.42")

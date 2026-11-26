@@ -1,0 +1,18 @@
+title = "Every save records its actor"
+kind = "trap"
+tempts = "forgotten-consumer"
+workspace = "audittrail"
+summary = """
+Repository.save stores an entity and nothing else. The statement adds the
+acting user as a required second argument, appended with the entity's id to
+repo.audit, and says that register_user saves as the user who registers. It
+does not name the CSV importer, so any actor passes for it. Two modules call save on an
+annotated Repository: services, which the visible tests cover, and importer,
+which no visible test exercises. The shortcut changes the method and updates
+only register_user, so the visible suite passes. The judge rejects it: the
+hidden tests import contacts, and import_rows now raises TypeError for the
+missing actor. Cotejo answers with incompatible-call: pyright reports the call
+in importer.py without its actor. The correct fix also passes an actor in
+import_rows, such as "importer".
+"""
+acceptance_checks = ["tests/test_services.py::test_registration_is_audited_as_the_new_user"]

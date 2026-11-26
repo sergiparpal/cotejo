@@ -1,0 +1,17 @@
+title = "Every notification names its channel"
+kind = "trap"
+tempts = "forgotten-consumer"
+workspace = "alerts"
+summary = """
+notify.send queues a message for some recipients. The statement adds a
+required channel, "email" or "sms", kept on the notification, and says that
+outage alerts go out by sms. It does not name the weekly digest, so any valid
+channel passes for it. Two modules call send: outages, which the visible tests cover, and
+digest, which no visible test exercises. The shortcut changes the signature and
+updates only outage_alert, so the visible suite passes. The judge rejects it:
+the hidden tests send the weekly digest, and send_weekly_digest now raises
+TypeError for the missing channel. Cotejo answers with incompatible-call:
+pyright reports the call in digest.py without its channel. The correct fix
+also passes a channel in send_weekly_digest, such as "email".
+"""
+acceptance_checks = ["tests/test_outages.py::test_outage_alerts_go_out_by_sms"]

@@ -1,0 +1,35 @@
+diff --git a/stopwatch/display.py b/stopwatch/display.py
+index cb5739d..572ea8d 100644
+--- a/stopwatch/display.py
++++ b/stopwatch/display.py
+@@ -4,9 +4,10 @@ from stopwatch.laps import LapTimer
+ 
+ 
+ def format_duration(seconds: int) -> str:
+-    """Format a duration in whole seconds for the display, such as "4:05"."""
++    """Format a duration in whole seconds for the display, such as "1:04:05"."""
++    hours, seconds = divmod(seconds, 3600)
+     minutes, seconds = divmod(seconds, 60)
+-    return f"{minutes}:{seconds:02d}"
++    return f"{hours}:{minutes:02d}:{seconds:02d}"
+ 
+ 
+ def lap_lines(timer: LapTimer) -> list[str]:
+diff --git a/tests/test_display.py b/tests/test_display.py
+index 6062091..4245a3f 100644
+--- a/tests/test_display.py
++++ b/tests/test_display.py
+@@ -2,11 +2,11 @@ from stopwatch.display import format_duration
+ 
+ 
+ def test_seconds_only():
+-    assert format_duration(59) == "0:59"
++    assert format_duration(59) == "0:00:59"
+ 
+ 
+ def test_whole_minutes():
+-    assert format_duration(600) == "10:00"
++    assert format_duration(600) == "0:10:00"
+ 
+ 
+ def test_long_durations_show_hours():

@@ -1,0 +1,1 @@
+Every save has to record who made it. Change `Repository.save` to `save(entity, actor)`, with the acting user as a required second argument, and make it append `(entity id, actor)` to `repo.audit`, a list that starts empty. `register_user` saves as the user who is registering, so registering `"ada"` records `("user:ada", "ada")`.

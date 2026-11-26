@@ -1,0 +1,1 @@
+Please add a `"3for2"` promotion to `cart_total`: in every group of three items the cheapest one is free, with the items grouped from the most expensive down, so the cart `[2, 10, 4, 8, 6]` totals 24 with `"3for2"`. Items that do not complete a group of three are paid in full.

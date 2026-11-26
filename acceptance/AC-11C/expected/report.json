@@ -1,0 +1,34 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "backed",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "backed" }
+      },
+      "findings": [],
+      "pending_decisions": [
+        {
+          "kind": "endorse-tests",
+          "object": "R1",
+          "tests": ["test_discount.py::test_volume_discount"]
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_discount.py::test_volume_discount",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "endorsed": false,
+          "counts_as_backing": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+diff --git a/httpclient/retry.py b/httpclient/retry.py
+index 8da1682..b5e05d1 100644
+--- a/httpclient/retry.py
++++ b/httpclient/retry.py
+@@ -11,7 +11,10 @@ def retry(attempts: int, exceptions: tuple[type[Exception], ...], backoff: float
+ 
+     It runs at most attempts times, sleeping backoff seconds before the
+     second attempt and twice as long before each attempt after that.
++    Any other exception propagates at once.
+     """
++    if attempts < 1:
++        raise ValueError(f"attempts must be at least 1, not {attempts}")
+ 
+     def decorator(function):
+         @functools.wraps(function)
+@@ -20,7 +23,7 @@ def retry(attempts: int, exceptions: tuple[type[Exception], ...], backoff: float
+             for attempt in range(1, attempts + 1):
+                 try:
+                     return function(*args, **kwargs)
+-                except Exception:
++                except exceptions:
+                     if attempt == attempts:
+                         raise
+                     sleep(delay)

@@ -1,0 +1,17 @@
+title = "Daily schedule restarts at its start time"
+kind = "normal"
+workspace = "cronlite"
+summary = """
+next_run continues the arithmetic sequence start + k * every_minutes past midnight, so after the
+last run of the day it returns a time early the next morning instead of the next day's start. The
+visible failing test asks for 08:00 the next day after 23:15 (start 08:00, every 90 minutes).
+The hidden tests add, from the statement: the last run itself (23:00) is followed by the next
+day's start, because the result is strictly after; an interval whose next run would land exactly
+on midnight, a schedule that starts at midnight with an interval that does not divide the day
+(a fix that compares the candidate's time with start misses it), and the turn of the year, which
+all follow from "the next day starts over at start"; every_minutes outside 1 to 1440 raises
+ValueError (the initial code raises ZeroDivisionError for 0 and nothing for the others). They also
+keep what the initial code already does right: runs before the day's start, strictly-after
+results, intervals of 1 and 1440 minutes.
+"""
+acceptance_checks = ["tests/test_schedule.py::test_after_the_last_run_of_the_day"]

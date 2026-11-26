@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "unsupported", "cause": "inconclusive" }
+      },
+      "findings": [
+        {
+          "mechanism": "c4a",
+          "kind": "inconsistent-results",
+          "object": "test_rates.py::test_fetch_rate",
+          "requirement": "R0"
+        }
+      ],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_rates.py::test_fetch_rate",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "failed:other"
+        },
+        {
+          "test": "test_rates.py::test_fetch_rate",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed"
+        }
+      ]
+    }
+  ]
+}

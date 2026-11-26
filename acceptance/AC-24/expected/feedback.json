@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "requirement",
+          "object": "R1",
+          "requirements": { "R1": "unsupported" },
+          "owner_can_lift": false,
+          "closes_when": "requirement-has-evidence"
+        }
+      ]
+    }
+  ]
+}

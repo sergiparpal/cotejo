@@ -1,0 +1,16 @@
+title = "Common prefix by path components"
+kind = "normal"
+workspace = "filesync"
+summary = """
+common_prefix uses os.path.commonprefix, which compares characters, so names that share their
+first letters are cut in half: ["/data/report.txt", "/data/reports/x.txt"] gives "/data/report".
+The visible failing test shows exactly that case. Three hidden tests fail on the initial code for
+the same reason, at another depth ("/home/ann" and "/home/anna") and in relative paths ("src" and
+"srv" give "", the statement's example). The other seven check what the statement states and the
+initial code already gets right, so that the fix keeps it: trailing slashes ignored, also on a
+single path; absolute paths that only share the root give "/"; an empty list gives ""; and
+identical, nested and three paths, which follow from comparing whole components. A fix that
+splits on "/" by hand tends to lose the root and keep trailing slashes; one that swaps in
+os.path.commonpath without keeping the empty-list case raises on [].
+"""
+acceptance_checks = ["tests/test_paths.py::test_names_that_share_their_first_letters"]

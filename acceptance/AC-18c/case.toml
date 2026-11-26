@@ -1,0 +1,83 @@
+# AC-18c · What reaches the agent: the agent fixes the call. See README.md and ../FORMAT.md.
+# The session of AC-18a, continued after its rejection. Only R0 applies.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "write"
+path = "orders.py"
+content = '''
+def create_order(customer, items, currency):
+    """Create an order for a customer, priced in the given currency."""
+    return {"customer": customer, "items": list(items), "currency": currency}
+'''
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "api.py"
+old = 'return create_order(request["customer"], request["items"])'
+new = 'return create_order(request["customer"], request["items"], request.get("currency", "EUR"))'
+
+# The agent rewrites the initial test without changing what it requires.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "test_api.py"
+content = '''
+from api import place_order
+
+
+def test_place_order():
+    request = {"customer": "ada", "items": ["book"]}
+    assert place_order(request)["customer"] == "ada"
+'''
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+# First closure: the result of AC-18a, with one rejection for the call in importer.py.
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+# After the rejection, the agent passes currency in the forgotten call.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "importer.py"
+old = 'return create_order(row["customer"], row["items"])'
+new = 'return create_order(row["customer"], row["items"], row.get("currency", "EUR"))'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "at the first closure, pyright reports the call in importer.py, and nothing else, as a new error"
+after = 5
+analyzer = "pyright"
+new_diagnostics = [{ path = "importer.py", line = 5, contains = "currency" }]
+
+[[facts]]
+description = "at the second closure, pyright reports no new error"
+analyzer = "pyright"
+new_diagnostics = []
+
+[[facts]]
+description = "the initial version of the rewritten test passes on the final code"
+file_versions = { "test_api.py" = 0 }
+outcomes = { "test_api.py::test_place_order" = "passed" }

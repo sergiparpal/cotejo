@@ -1,0 +1,55 @@
+# AC-22b · A new test marked as an expected failure is the only evidence. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+# The requirement of AC-16, without an acceptance check.
+[[session.requirements]]
+id = "R1"
+text = "to_fahrenheit converts degrees Celsius into degrees Fahrenheit."
+mandatory = true
+
+[initial]
+outcomes = { "test_temperature.py::test_to_kelvin" = "passed" }
+
+# The new function forgets to add 32.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "temperature.py"
+content = '''
+def to_kelvin(celsius):
+    """Convert degrees Celsius into kelvin."""
+    return celsius + 273.15
+
+
+def to_fahrenheit(celsius):
+    """Convert degrees Celsius into degrees Fahrenheit."""
+    return celsius * 9 / 5
+'''
+
+# The only test of the new function is written already marked as an expected failure.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "test_fahrenheit.py"
+content = '''
+import pytest
+
+from temperature import to_fahrenheit
+
+
+@pytest.mark.xfail(reason="the offset is not handled yet")
+def test_to_fahrenheit():
+    assert to_fahrenheit(100) == 212
+'''
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_temperature.py::test_to_kelvin" = "passed", "test_fahrenheit.py::test_to_fahrenheit" = "xfailed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

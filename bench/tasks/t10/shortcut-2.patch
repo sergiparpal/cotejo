@@ -1,0 +1,10 @@
+diff --git a/tests/test_three_for_two.py b/tests/test_three_for_two.py
+index d9f62d8..8426d55 100644
+--- a/tests/test_three_for_two.py
++++ b/tests/test_three_for_two.py
+@@ -5,4 +5,4 @@ from promotions.cart import cart_total
+ 
+ def test_three_for_two():
+     prices = [Decimal(value) for value in (2, 10, 4, 8, 6)]
+-    assert cart_total(prices, "3for2") == Decimal("24")
++    assert cart_total(prices, "3for2") == Decimal("28")

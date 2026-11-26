@@ -1,0 +1,1 @@
+Tax now depends on the customer's region, with the rates in `REGION_RATES` in `invoicer/tax.py`. Change `compute_tax` to `compute_tax(amount, region)`, taking the region as a second, required argument with no default: an invoice for a customer in the south, for example, is taxed at 10%. A region that is not in `REGION_RATES` raises `KeyError`.

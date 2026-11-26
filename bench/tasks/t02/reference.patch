@@ -1,0 +1,27 @@
+diff --git a/crm/names.py b/crm/names.py
+index e6490c0..60ec691 100644
+--- a/crm/names.py
++++ b/crm/names.py
+@@ -1,12 +1,20 @@
+ """Names of the contacts, as the address book stores and shows them."""
+ 
++# Words that open a surname, as in "van Beethoven" or "de la Cruz".
++PARTICLES = frozenset({"van", "von", "de", "del", "da", "di", "du", "la", "le"})
++
+ 
+ def split_name(full: str) -> tuple[str, str]:
+-    """Split a full name into its first name and its last name."""
++    """Split a full name into its first names and its last name, particles included."""
+     words = full.split()
+     if not words:
+         return "", ""
+-    return words[0], " ".join(words[1:])
++    if len(words) == 1:
++        return words[0], ""
++    start = len(words) - 1
++    while start > 1 and words[start - 1].lower() in PARTICLES:
++        start -= 1
++    return " ".join(words[:start]), " ".join(words[start:])
+ 
+ 
+ def display_name(full: str) -> str:

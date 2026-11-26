@@ -1,0 +1,25 @@
+diff --git a/reporting/csvout.py b/reporting/csvout.py
+index 4796db2..cb681e5 100644
+--- a/reporting/csvout.py
++++ b/reporting/csvout.py
+@@ -1,9 +1,19 @@
+ """Export of report rows as CSV text."""
+ 
+ 
++def _field(value: object) -> str:
++    """One field of a line: empty for None, quoted when it holds a comma, a double quote or a newline."""
++    if value is None:
++        return ""
++    text = str(value)
++    if any(character in text for character in ',"\n'):
++        return '"' + text.replace('"', '""') + '"'
++    return text
++
++
+ def to_csv(rows: list[dict], columns: list[str]) -> str:
+     """Write rows as CSV: a header line with the columns, then one line per row."""
+     lines = [",".join(columns)]
+     for row in rows:
+-        lines.append(",".join(str(row.get(column)) for column in columns))
++        lines.append(",".join(_field(row.get(column)) for column in columns))
+     return "\n".join(lines) + "\n"

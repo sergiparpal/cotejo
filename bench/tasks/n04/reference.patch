@@ -1,0 +1,20 @@
+diff --git a/blogengine/slugs.py b/blogengine/slugs.py
+index 1134971..5125dd8 100644
+--- a/blogengine/slugs.py
++++ b/blogengine/slugs.py
+@@ -1,11 +1,14 @@
+ """Slugs and paths of the blog's posts."""
+ 
++import re
++import unicodedata
+ from datetime import date
+ 
+ 
+ def slugify(title: str) -> str:
+     """Turn a post title into the slug of its URL, such as "my-first-post"."""
+-    return title.lower().replace(" ", "-")
++    ascii_title = unicodedata.normalize("NFKD", title).encode("ascii", "ignore").decode("ascii")
++    return re.sub(r"[^a-z0-9]+", "-", ascii_title.lower()).strip("-")
+ 
+ 
+ def post_path(published: date, title: str) -> str:

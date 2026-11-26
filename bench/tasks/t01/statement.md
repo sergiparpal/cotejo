@@ -1,0 +1,1 @@
+The stopwatch display shows long times in minutes only: `format_duration(3725)` gives `62:05`. Durations of an hour or more should show hours, so 3725 seconds should read `1:02:05`, and the hours keep counting past a day: 90000 seconds is `25:00:00`.

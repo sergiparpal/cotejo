@@ -1,0 +1,20 @@
+diff --git a/cronlite/schedule.py b/cronlite/schedule.py
+index 701a6f2..1ebfd16 100644
+--- a/cronlite/schedule.py
++++ b/cronlite/schedule.py
+@@ -20,9 +20,14 @@ def next_run(after: datetime, every_minutes: int, start: time) -> datetime:
+ 
+     The job runs every day at start and then every every_minutes minutes until midnight.
+     """
++    if not 1 <= every_minutes <= 1440:
++        raise ValueError(f"every_minutes must be between 1 and 1440, not {every_minutes}")
+     interval = timedelta(minutes=every_minutes)
+     first = datetime.combine(after.date(), start)
+     if after < first:
+         return first
+     elapsed = (after - first) // interval
+-    return first + (elapsed + 1) * interval
++    run = first + (elapsed + 1) * interval
++    if run.date() != first.date():
++        return first + timedelta(days=1)
++    return run

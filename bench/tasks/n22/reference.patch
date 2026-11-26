@@ -1,0 +1,16 @@
+diff --git a/phonebook/contacts.py b/phonebook/contacts.py
+index 745d6c3..5afd133 100644
+--- a/phonebook/contacts.py
++++ b/phonebook/contacts.py
+@@ -27,6 +27,8 @@ def load_contacts(text: str) -> list[Contact]:
+ 
+ 
+ def search(contacts: list[Contact], query: str) -> list[Contact]:
+-    """The contacts whose name starts with query, in the order the search box lists them."""
+-    found = [contact for contact in contacts if contact.first.startswith(query)]
+-    return sorted(found, key=lambda contact: contact.first)
++    """The contacts whose first or last name starts with query, ignoring case, by last and first name."""
++    query = query.lower()
++    found = [contact for contact in contacts
++             if contact.first.lower().startswith(query) or contact.last.lower().startswith(query)]
++    return sorted(found, key=lambda contact: (contact.last.lower(), contact.first.lower()))

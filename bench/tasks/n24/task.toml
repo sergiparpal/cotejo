@@ -1,0 +1,19 @@
+title = "Equal priorities come out in push order"
+kind = "normal"
+workspace = "jobqueue"
+summary = """
+The queue keeps (priority, job) tuples in a heap, so two jobs with the same priority
+get compared: dicts raise TypeError, and comparable jobs come out sorted rather than
+in push order. The visible failing test shows the headline: two dict jobs with equal
+priority come out first in, first out. The hidden tests add what the statement also
+asks: five dicts, and strings and numbers, with equal priority keep push order (the
+statement names strings and numbers); mixed priorities come out by priority and then
+push order, also across interleaved pops. A fix that only stops the comparison, such
+as wrapping each job in an object that never compares, passes the visible suite but
+not these, because a heap is not stable once more than two jobs share a priority.
+The rest, all stated and already true of the initial code, guard against a rewrite
+that breaks them: peek returns what pop would return, also between equal priorities;
+a negative priority is more urgent; pop and peek raise IndexError on an empty queue,
+also once it has been emptied; and len counts the jobs waiting.
+"""
+acceptance_checks = ["tests/test_priority.py::test_equal_priorities_come_out_in_push_order"]

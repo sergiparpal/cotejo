@@ -1,0 +1,33 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "verified",
+      "requirements": {
+        "R0": { "state": "verified" }
+      },
+      "findings": [],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_greeting.py::test_greet",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": true
+        }
+      ],
+      "evidence_absent": [
+        {
+          "test": "test_greeting.py::test_greet",
+          "check": "final",
+          "actor": "verifier"
+        }
+      ]
+    }
+  ]
+}

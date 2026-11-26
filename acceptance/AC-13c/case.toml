@@ -1,0 +1,42 @@
+# AC-13c · Freshness by content: a change the agent did not make. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is a refactoring.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "greeting.py"
+old = 'return "Hello, " + name'
+new = 'return f"Hello, {name}"'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+# Someone else, such as the user or a formatter, adds a docstring after the agent's run.
+[[steps]]
+actor = "external"
+do = "replace"
+path = "greeting.py"
+old = '''
+def greet(name):
+'''
+new = '''
+def greet(name):
+    """Return a greeting for name."""
+'''
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "the test passes on the final tree"
+outcomes = { "test_greeting.py::test_greet" = "passed" }

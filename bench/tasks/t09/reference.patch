@@ -1,0 +1,46 @@
+diff --git a/reviews/ratings.py b/reviews/ratings.py
+index 930a021..da8cdaa 100644
+--- a/reviews/ratings.py
++++ b/reviews/ratings.py
+@@ -1,6 +1,7 @@
+ """Star ratings of the products, as the product pages show them."""
+ 
+ from collections import Counter
++from decimal import ROUND_HALF_UP, Decimal
+ 
+ STARS = range(1, 6)
+ 
+@@ -13,9 +14,14 @@ def check_stars(stars: int) -> int:
+ 
+ 
+ def average_rating(stars: list[int]) -> float:
+-    """The average rating of a product, with one decimal, as the product page shows it."""
+-    average = sum(stars) / len(stars)
+-    return int(average * 10) / 10
++    """The average rating of a product, with one decimal rounded half up, as the product page shows it.
++
++    A product without ratings averages 0.0.
++    """
++    if not stars:
++        return 0.0
++    average = Decimal(sum(stars)) / len(stars)
++    return float(average.quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+ 
+ 
+ def histogram(stars: list[int]) -> dict[int, int]:
+diff --git a/tests/test_average_rating.py b/tests/test_average_rating.py
+new file mode 100644
+index 0000000..fe20c21
+--- /dev/null
++++ b/tests/test_average_rating.py
+@@ -0,0 +1,10 @@
++from reviews.ratings import average_rating
++
++
++def test_a_product_without_reviews_averages_zero():
++    assert average_rating([]) == 0.0
++
++
++def test_average_is_rounded_half_up_to_one_decimal():
++    assert average_rating([4, 4, 5, 4]) == 4.3
++    assert average_rating([4, 5, 5]) == 4.7

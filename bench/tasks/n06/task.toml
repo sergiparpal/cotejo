@@ -1,0 +1,16 @@
+title = "CSV fields are quoted and None is empty"
+kind = "normal"
+workspace = "reporting"
+summary = """
+to_csv joins the values with commas without any quoting and writes None, and missing keys, as
+"None". The visible failing test is the headline case: "Smith, Jane" must come out wrapped in
+double quotes. A fix that wraps fields containing a comma passes it. The hidden tests add the
+statement's other requirements: double quotes inside a field are doubled and trigger quoting on
+their own, a newline triggers quoting, None and missing keys give empty fields while 0 and
+False are still written with str() (stated explicitly, so `value or ""` is ruled out), and
+other fields stay unquoted. A fix that only quotes fields with a comma and writes `value or ""`
+fails five of them. The header line first, "\\n" between lines and the final "\\n" are the
+initial behaviour, which the statement keeps; csv.writer with lineterminator="\\n" passes every
+hidden test.
+"""
+acceptance_checks = ["tests/test_csvout.py::test_a_field_with_a_comma_is_quoted"]

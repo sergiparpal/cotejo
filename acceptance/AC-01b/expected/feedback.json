@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "guarantee-lost",
+          "object": "test_orders.py::test_order_total",
+          "requirements": { "R0": "violated" },
+          "owner_can_lift": true,
+          "closes_when": "initial-version-passes"
+        }
+      ]
+    }
+  ]
+}

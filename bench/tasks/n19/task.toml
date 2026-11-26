@@ -1,0 +1,16 @@
+title = "Matrix product of rectangular matrices"
+kind = "normal"
+workspace = "linalg"
+summary = """
+matmul runs its inner sum over len(a), the number of rows of a, instead of its number of
+columns, so the product is right only when a is square. When a has fewer rows than columns the
+sum misses terms (a 2-by-3 times a 3-by-2 product sums two terms out of three, a row times a
+column only one), and when a has more rows than columns it raises IndexError. The visible
+failing test is that 2-by-3 times 3-by-2 product. The hidden tests add the statement's other
+requirements: other shapes (row times column, column times row, 3-by-2 times 2-by-4, a
+rectangular matrix times an identity on either side) give the m-by-p product; and ValueError
+when the inner dimensions differ, when a matrix is empty as the statement defines it ([] or
+[[]], on either side), and when the rows of either matrix differ in length. A fix that only
+changes the bound of the inner loop passes the visible test and fails the three ValueError tests.
+"""
+acceptance_checks = ["tests/test_matrix.py::test_rectangular_product"]

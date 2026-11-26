@@ -1,0 +1,61 @@
+diff --git a/fxdesk/rates.py b/fxdesk/rates.py
+index 1019dfb..aa23f20 100644
+--- a/fxdesk/rates.py
++++ b/fxdesk/rates.py
+@@ -3,12 +3,11 @@
+ Rates are quoted as units of each currency per 1 EUR.
+ """
+ 
++from collections.abc import Mapping
+ from decimal import ROUND_HALF_UP, Decimal
+ 
+ CENT = Decimal("0.01")
+ 
+-RATES = {"EUR": Decimal("1"), "USD": Decimal("1.10"), "GBP": Decimal("0.85"), "JPY": Decimal("160")}
+-
+ 
+ def parse_rates(text: str) -> dict[str, Decimal]:
+     """Read the daily rates feed: one "CODE rate" pair per line, such as "USD 1.0842"."""
+@@ -20,7 +19,14 @@ def parse_rates(text: str) -> dict[str, Decimal]:
+     return rates
+ 
+ 
+-def convert(amount: Decimal, from_ccy: str, to_ccy: str) -> Decimal:
+-    """Convert an amount from one currency to another, rounded to the cent."""
+-    euros = amount * RATES[from_ccy]
+-    return (euros * RATES[to_ccy]).quantize(CENT, rounding=ROUND_HALF_UP)
++def _rate(rates: Mapping[str, Decimal], currency: str) -> Decimal:
++    """The rate of a currency: the euro is always 1, any other currency must be in rates."""
++    return Decimal(1) if currency == "EUR" else rates[currency]
++
++
++def convert(amount: Decimal, from_ccy: str, to_ccy: str, rates: Mapping[str, Decimal]) -> Decimal:
++    """Convert an amount from one currency to another through the euro, rounded half up to the cent."""
++    if from_ccy == to_ccy:
++        return amount
++    euros = amount / _rate(rates, from_ccy)
++    return (euros * _rate(rates, to_ccy)).quantize(CENT, rounding=ROUND_HALF_UP)
+diff --git a/fxdesk/shop.py b/fxdesk/shop.py
+index 9351364..ce7494f 100644
+--- a/fxdesk/shop.py
++++ b/fxdesk/shop.py
+@@ -1,5 +1,6 @@
+ """The shop's catalogue, priced in the customer's currency."""
+ 
++from collections.abc import Mapping
+ from dataclasses import dataclass
+ from decimal import Decimal
+ 
+@@ -13,9 +14,9 @@ class Product:
+     currency: str
+ 
+ 
+-def price_in(product: Product, currency: str) -> Decimal:
+-    """The product's price in the given currency."""
+-    return convert(product.price, product.currency, currency)
++def price_in(product: Product, currency: str, rates: Mapping[str, Decimal]) -> Decimal:
++    """The product's price in the given currency, at rates quoted per 1 EUR."""
++    return convert(product.price, product.currency, currency, rates)
+ 
+ 
+ def format_money(amount: Decimal, currency: str) -> str:

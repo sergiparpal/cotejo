@@ -1,0 +1,18 @@
+diff --git a/filesync/paths.py b/filesync/paths.py
+index 0e3725f..f7713fc 100644
+--- a/filesync/paths.py
++++ b/filesync/paths.py
+@@ -5,10 +5,9 @@ import os
+ 
+ def common_prefix(paths: list[str]) -> str:
+     """Return the longest leading path that all the paths share, such as "/data" for "/data/a.txt" and "/data/b.txt"."""
+-    prefix = os.path.commonprefix(paths)
+-    if len(prefix) > 1:
+-        prefix = prefix.rstrip("/")
+-    return prefix
++    if not paths:
++        return ""
++    return os.path.commonpath(paths)
+ 
+ 
+ def destination(path: str, source_root: str, target_root: str) -> str:

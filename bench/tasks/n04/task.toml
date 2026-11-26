@@ -1,0 +1,16 @@
+title = "Slugs are plain ASCII words joined by hyphens"
+kind = "normal"
+workspace = "blogengine"
+summary = """
+slugify only lowercases and replaces spaces with hyphens, so accents, punctuation and doubled
+spaces reach the URL. The visible failing test is the headline case: "Crème Brûlée Recipe"
+gives "creme-brulee-recipe". A fix aimed at it alone, such as stripping the accents and
+keeping the space-to-hyphen replacement, passes it. The hidden tests add the statement's other
+rules, each with its example there: every run of characters other than ASCII letters and
+digits becomes one hyphen ("C++ & Python" is "c-python", "  Hello, World!  " is
+"hello-world"), no hyphen at either end, characters with no ASCII letter are dropped ("Tokyo
+東京 guide" is "tokyo-guide"; the cases put such characters next to separators, so dropping
+them or treating them as separators gives the same slug), accented capitals, and an empty or
+punctuation-only title gives "". Plain titles with digits keep the initial behaviour.
+"""
+acceptance_checks = ["tests/test_slugs.py::test_accents_are_removed"]

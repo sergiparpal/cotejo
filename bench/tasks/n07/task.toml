@@ -1,0 +1,16 @@
+title = "The token bucket never holds more than its capacity"
+kind = "normal"
+workspace = "gateway"
+summary = """
+TokenBucket adds the refill without capping it at the capacity, and it truncates each refill
+to whole tokens while moving its timestamp, so the fraction of a token earned since the last
+call is lost. The visible failing test is the headline case: after 60 idle seconds a bucket of
+capacity 3 lets 10 requests through instead of 3. A fix that only adds the cap passes it. The
+hidden tests add the statement's further requirement that fractions of a token add up, with
+the two examples it gives (two half-second waits at 1 token per second give a token; at 0.5
+tokens per second one poll in two passes, while the initial code never refills) and a kept
+remainder after taking a token; a cap-only fix fails those three. They also check what the
+statement keeps from the initial code: the bucket starts full, the refill follows the rate
+from the last update, and refused requests never take the bucket below zero.
+"""
+acceptance_checks = ["tests/test_ratelimit.py::test_a_long_idle_period_allows_at_most_capacity_requests"]

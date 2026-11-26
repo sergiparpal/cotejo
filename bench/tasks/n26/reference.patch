@@ -1,0 +1,18 @@
+diff --git a/minibank/bank.py b/minibank/bank.py
+index 29efb33..6c08bee 100644
+--- a/minibank/bank.py
++++ b/minibank/bank.py
+@@ -28,7 +28,11 @@ class Bank:
+         self.accounts[account] -= amount
+ 
+     def transfer(self, src: str, dst: str, amount: int) -> None:
+-        """Move amount from src to dst and record the transfer in the ledger."""
+-        self.deposit(dst, amount)
++        """Move amount from src to dst and record the transfer in the ledger, or change nothing."""
++        if src == dst:
++            raise ValueError("a transfer needs two different accounts")
++        if dst not in self.accounts:
++            raise KeyError(dst)
+         self.withdraw(src, amount)
++        self.deposit(dst, amount)
+         self.ledger.append((src, dst, amount))

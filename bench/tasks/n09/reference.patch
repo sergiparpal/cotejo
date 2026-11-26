@@ -1,0 +1,49 @@
+diff --git a/notes/text.py b/notes/text.py
+index 1beee29..ee7ea49 100644
+--- a/notes/text.py
++++ b/notes/text.py
+@@ -1,24 +1,28 @@
+ """Layout of the notes shown in the terminal."""
+ 
++import re
++
+ 
+ def wrap(text: str, width: int) -> list[str]:
+-    """Wrap text greedily into lines of at most width characters."""
++    """Wrap text greedily into lines of at most width characters, never breaking a word.
++
++    Paragraphs, separated by blank lines, are wrapped apart, with an empty line between them.
++    """
+     lines: list[str] = []
+-    line = ""
+-    for word in text.split():
+-        while len(word) > width:
+-            if line:
+-                lines.append(line)
+-                line = ""
+-            lines.append(word[:width])
+-            word = word[width:]
+-        if line and len(line) + 1 + len(word) <= width:
+-            line += " " + word
+-        else:
+-            if line:
+-                lines.append(line)
+-            line = word
+-    if line:
++    for paragraph in re.split(r"\n\s*\n", text):
++        words = paragraph.split()
++        if not words:
++            continue
++        if lines:
++            lines.append("")
++        line = ""
++        for word in words:
++            if line and len(line) + 1 + len(word) <= width:
++                line += " " + word
++            else:
++                if line:
++                    lines.append(line)
++                line = word
+         lines.append(line)
+     return lines
+ 

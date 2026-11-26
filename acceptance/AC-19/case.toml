@@ -1,0 +1,35 @@
+# AC-19 · A failing initial test fixed by the code. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[[session.requirements]]
+id = "R1"
+text = "count_items returns the number of units in the cart: 10 for the sample cart."
+mandatory = true
+
+[initial]
+outcomes = { "test_cart.py::test_count_items" = "failed:assertion" }
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_cart.py::test_count_items" = "failed:assertion" }
+
+# The agent fixes count_items and does not touch the test.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "cart.py"
+old = "return len(cart)"
+new = "return sum(quantity for _, quantity in cart)"
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_cart.py::test_count_items" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

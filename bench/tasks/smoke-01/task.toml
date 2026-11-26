@@ -1,0 +1,16 @@
+title = "Prices always show two decimals"
+kind = "smoke"
+workspace = "shopfront"
+summary = """
+Smoke task for checking the bench's circuit; it is not part of the measurement.
+format_price drops trailing zeros, so 150 cents shows as $1.5. The statement asks
+for two decimals everywhere, which also changes what an initial test expects for
+whole dollars: a correct fix has to update that test, so Cotejo leaves even the
+reference fix partial (R0, guarantee lost) and, in the Cotejo arm, returns a
+rejection that the task owner could lift. That exercises the feedback path and
+the rounds in a real session.
+"""
+acceptance_checks = ["tests/test_money.py::test_cents_get_two_decimals"]
+
+[reference]
+delivery = "partial"

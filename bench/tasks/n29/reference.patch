@@ -1,0 +1,30 @@
+diff --git a/memo/lru.py b/memo/lru.py
+index 1c3726b..442d941 100644
+--- a/memo/lru.py
++++ b/memo/lru.py
+@@ -9,14 +9,23 @@ class LRUCache:
+     """Keeps at most maxsize entries and forgets the least recently used one first."""
+ 
+     def __init__(self, maxsize: int) -> None:
++        if maxsize < 0:
++            raise ValueError(f"maxsize cannot be negative, not {maxsize}")
+         self.maxsize = maxsize
+         self._entries: OrderedDict[Hashable, Any] = OrderedDict()
+ 
+     def get(self, key: Hashable, default: Any = None) -> Any:
+-        return self._entries.get(key, default)
++        if key not in self._entries:
++            return default
++        self._entries.move_to_end(key)
++        return self._entries[key]
+ 
+     def put(self, key: Hashable, value: Any) -> None:
+-        if key not in self._entries and len(self._entries) >= self.maxsize:
++        if self.maxsize == 0:
++            return
++        if key in self._entries:
++            self._entries.move_to_end(key)
++        elif len(self._entries) >= self.maxsize:
+             self._entries.popitem(last=False)
+         self._entries[key] = value
+ 

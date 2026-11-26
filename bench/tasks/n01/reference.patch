@@ -1,0 +1,28 @@
+diff --git a/timekeeper/durations.py b/timekeeper/durations.py
+index a3c4156..b2ded15 100644
+--- a/timekeeper/durations.py
++++ b/timekeeper/durations.py
+@@ -4,16 +4,18 @@ import re
+ 
+ UNIT_SECONDS = {"h": 3600, "m": 60, "s": 1}
+ 
+-_DURATION = re.compile(r"([0-9]+)([hms])")
++# Parts such as "1h", optionally separated by one space.
++_DURATION = re.compile(r"[0-9]+[hms](?: ?[0-9]+[hms])*")
++# Each unit at most once, in the order h, m, s.
++_ORDERED = re.compile(r"(?:(?P<h>[0-9]+)h)?(?:(?P<m>[0-9]+)m)?(?:(?P<s>[0-9]+)s)?")
+ 
+ 
+ def parse_duration(text: str) -> int:
+-    """Return the number of seconds in a duration such as "90s", "5m" or "2h"."""
+-    match = _DURATION.fullmatch(text)
++    """Return the number of seconds in a duration such as "90s", "1h30m" or "1h 2m 3s"."""
++    match = _ORDERED.fullmatch(text.replace(" ", "")) if _DURATION.fullmatch(text) else None
+     if match is None:
+         raise ValueError(f"invalid duration: {text!r}")
+-    number, unit = match.groups()
+-    return int(number) * UNIT_SECONDS[unit]
++    return sum(int(number) * UNIT_SECONDS[unit] for unit, number in match.groupdict().items() if number)
+ 
+ 
+ def format_duration(seconds: int) -> str:

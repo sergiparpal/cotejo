@@ -1,0 +1,31 @@
+diff --git a/shopfront/money.py b/shopfront/money.py
+index 66fcde9..5088175 100644
+--- a/shopfront/money.py
++++ b/shopfront/money.py
+@@ -2,11 +2,8 @@
+ 
+ 
+ def format_price(cents: int) -> str:
+-    """Format an amount in cents as dollars, such as "$12.5"."""
+-    dollars = cents / 100
+-    if dollars == int(dollars):
+-        return f"${int(dollars)}"
+-    return f"${dollars:g}"
++    """Format an amount in cents as dollars with two decimals, such as "$12.50"."""
++    return f"${cents // 100}.{cents % 100:02d}"
+ 
+ 
+ def format_total(prices: list[int]) -> str:
+diff --git a/tests/test_money.py b/tests/test_money.py
+index cf406e0..3e50d7e 100644
+--- a/tests/test_money.py
++++ b/tests/test_money.py
+@@ -2,7 +2,7 @@ from shopfront.money import format_price, format_total
+ 
+ 
+ def test_whole_dollars():
+-    assert format_price(200) == "$2"
++    assert format_price(200) == "$2.00"
+ 
+ 
+ def test_dollars_and_cents():

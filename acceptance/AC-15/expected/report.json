@@ -1,0 +1,37 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "verified",
+      "requirements": {
+        "R0": { "state": "verified" }
+      },
+      "findings": [],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [
+        {
+          "kind": "preexisting-failure",
+          "object": "test_calendar_utils.py::test_leap_year"
+        }
+      ],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_slugs.py::test_slugify",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": true
+        },
+        {
+          "test": "test_calendar_utils.py::test_leap_year",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "failed:assertion"
+        }
+      ]
+    }
+  ]
+}

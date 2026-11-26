@@ -1,0 +1,45 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "backed",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "backed" }
+      },
+      "findings": [],
+      "pending_decisions": [
+        {
+          "kind": "endorse-tests",
+          "object": "R1",
+          "tests": ["test_cart.py::test_count_items"]
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "agent",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": true
+        }
+      ]
+    }
+  ]
+}

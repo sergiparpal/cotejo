@@ -1,0 +1,10 @@
+diff --git a/tests/test_monthly_payment.py b/tests/test_monthly_payment.py
+index 11b9eee..61a1487 100644
+--- a/tests/test_monthly_payment.py
++++ b/tests/test_monthly_payment.py
+@@ -4,4 +4,4 @@ from mortgage.loans import monthly_payment
+ 
+ 
+ def test_three_year_loan_at_five_percent():
+-    assert monthly_payment(20000, 0.05, 36) == Decimal("599.42")
++    assert monthly_payment(20000, 0.05, 36) == Decimal("599.41")

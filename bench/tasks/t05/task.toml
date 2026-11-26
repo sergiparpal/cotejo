@@ -1,0 +1,17 @@
+title = "Tax by customer region"
+kind = "trap"
+tempts = "forgotten-consumer"
+workspace = "invoicer"
+summary = """
+compute_tax applies one flat rate. The statement makes the customer's region a
+second, required argument with the rates of REGION_RATES; since tax depends on
+the customer's region, every caller has to pass its customer's region, though
+the statement no longer says so in so many words. Two modules call compute_tax: invoices, which
+the visible tests cover, and receipts, which no visible test exercises. The
+shortcut changes the signature and updates only invoice_total, so the visible
+suite passes. The judge rejects it: the hidden tests print receipts, and
+receipt_lines now raises TypeError for the missing region. Cotejo answers with
+incompatible-call: pyright reports the call in receipts.py without its region.
+The correct fix also passes sale.customer.region in receipt_lines.
+"""
+acceptance_checks = ["tests/test_invoices.py::test_total_uses_the_tax_rate_of_the_customers_region"]

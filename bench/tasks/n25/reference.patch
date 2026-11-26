@@ -1,0 +1,21 @@
+diff --git a/numerals/roman.py b/numerals/roman.py
+index c67b625..cdfb469 100644
+--- a/numerals/roman.py
++++ b/numerals/roman.py
+@@ -19,8 +19,14 @@ def to_roman(n: int) -> str:
+ 
+ 
+ def from_roman(s: str) -> int:
+-    """Read a Roman numeral such as "MCMXCIV"."""
+-    return sum(SYMBOLS[symbol] for symbol in s)
++    """Read a Roman numeral such as "MCMXCIV", written exactly as to_roman writes it."""
++    if not s or any(symbol not in SYMBOLS for symbol in s):
++        raise ValueError(f"{s!r} is not a Roman numeral")
++    values = [SYMBOLS[symbol] for symbol in s]
++    n = sum(-value if value < following else value for value, following in zip(values, values[1:] + [0]))
++    if not 1 <= n <= 3999 or to_roman(n) != s:
++        raise ValueError(f"{s!r} is not a Roman numeral")
++    return n
+ 
+ 
+ def volume_label(number: int) -> str:

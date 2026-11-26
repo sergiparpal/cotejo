@@ -1,0 +1,25 @@
+diff --git a/stockroom/warehouse.py b/stockroom/warehouse.py
+index d6bbf3c..10278d4 100644
+--- a/stockroom/warehouse.py
++++ b/stockroom/warehouse.py
+@@ -23,15 +23,17 @@ class Warehouse:
+ 
+     def reserve(self, sku: str, qty: int) -> int:
+         """Reserve qty units of sku for an order and return the reservation's id."""
+-        if qty > self._stock.get(sku, 0):
+-            raise InsufficientStock(f"{sku}: {qty} units requested")
++        if qty <= 0:
++            raise ValueError(f"cannot reserve {qty} units of {sku}")
++        if qty > self.available(sku):
++            raise InsufficientStock(f"{sku}: {qty} units requested, {self.available(sku)} available")
+         reservation_id = next(self._ids)
+         self._reservations[reservation_id] = (sku, qty)
+         return reservation_id
+ 
+     def release(self, reservation_id: int) -> None:
+         """Cancel a reservation, so that its units can be reserved again."""
+-        self._reservations.pop(reservation_id, None)
++        del self._reservations[reservation_id]
+ 
+     def available(self, sku: str) -> int:
+         """The units of sku that can still be reserved."""

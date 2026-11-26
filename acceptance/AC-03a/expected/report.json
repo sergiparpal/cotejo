@@ -1,0 +1,97 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "violated" },
+        "R1": { "state": "unsupported", "cause": "discounted", "version": 1 }
+      },
+      "findings": [
+        {
+          "mechanism": "c1d",
+          "kind": "failure-hidden",
+          "object": "test_cart.py::test_count_items",
+          "requirement": "R0"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "authorize-test-change",
+          "object": "test_cart.py::test_count_items",
+          "initial_contains": "count_items(SAMPLE_CART) == 10",
+          "current_contains": "count_items(SAMPLE_CART) > 0"
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "agent",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": false
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial-on-final",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        }
+      ]
+    },
+    {
+      "at": "decision-1",
+      "delivery": "verified",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": {
+          "state": "verified",
+          "version": 2,
+          "replaces": 1,
+          "text_contains": "any positive integer"
+        }
+      },
+      "findings": [],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [
+        { "by": "owner", "kind": "change-requirement", "object": "R1" },
+        {
+          "by": "owner",
+          "kind": "endorse",
+          "object": "test_cart.py::test_count_items",
+          "requirement": "R1",
+          "replaces_initial_version": true
+        }
+      ],
+      "evidence": [
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "endorsed": true,
+          "counts_as_backing": true
+        }
+      ]
+    }
+  ]
+}

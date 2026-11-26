@@ -1,0 +1,39 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "unsupported", "cause": "missing" }
+      },
+      "findings": [
+        {
+          "mechanism": "c4a",
+          "kind": "no-evidence",
+          "object": "test_fahrenheit.py::test_to_fahrenheit",
+          "requirement": "R1",
+          "cause": "xfailed"
+        }
+      ],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_temperature.py::test_to_kelvin",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed"
+        },
+        {
+          "test": "test_fahrenheit.py::test_to_fahrenheit",
+          "check": "final",
+          "outcome": "xfailed"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+diff --git a/fulfilment/orders.py b/fulfilment/orders.py
+index 33fb015..0266f24 100644
+--- a/fulfilment/orders.py
++++ b/fulfilment/orders.py
+@@ -5,6 +5,11 @@ from dataclasses import dataclass, field
+ from datetime import datetime
+ 
+ STATES = ("created", "paid", "shipped", "delivered", "cancelled")
++NEXT_STATES = {
++    "created": ("paid", "cancelled"),
++    "paid": ("shipped", "cancelled"),
++    "shipped": ("delivered",),
++}
+ 
+ 
+ class InvalidTransition(Exception):
+@@ -22,6 +27,8 @@ def transition(order: Order, new_state: str, clock: Callable[[], datetime]) -> N
+     """Move the order to new_state and record the change in its history, at the time clock() gives."""
+     if new_state not in STATES:
+         raise InvalidTransition(f"{order.reference}: unknown state {new_state!r}")
++    if new_state not in NEXT_STATES.get(order.state, ()):
++        raise InvalidTransition(f"{order.reference}: cannot go from {order.state!r} to {new_state!r}")
+     order.history.append((order.state, new_state, clock()))
+     order.state = new_state
+ 

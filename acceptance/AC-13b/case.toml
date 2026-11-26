@@ -1,0 +1,47 @@
+# AC-13b · Freshness by content: an edit that is undone. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is a refactoring.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "greeting.py"
+old = 'return "Hello, " + name'
+new = 'return f"Hello, {name}"'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+# The agent adds a debug line and then removes it, leaving the file as it was at the run.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "greeting.py"
+old = '''
+def greet(name):
+'''
+new = '''
+def greet(name):
+    print("debug:", name)
+'''
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "greeting.py"
+old = '''
+    print("debug:", name)
+'''
+new = ""
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

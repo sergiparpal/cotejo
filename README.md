@@ -1,0 +1,125 @@
+# Cotejo
+
+> This repository is a public snapshot of commit 8e1fb9f of a private repository, taken on 27 November 2026 without its history. The commits and tags that the documents cite, such as `cdeeead` or `acceptance-v2`, belong to that history. The runs of step 0 are attached to the release `step-0-runs-2026-11-26`, without the identifiers of the account and of the machine; its `REDACTION.md` lists what was replaced.
+
+Cotejo is a harness that checks, when a coding agent ends its turn, what can be considered verified in the version it delivers, without modifying or retraining the LLM. It records the agent's test runs, compares the initial tree with the final one and applies deterministic checks whose authority is separate from the agent. It returns to the agent only what it rejects, each rejection with the condition that closes it. Everything else goes to a report for the task owner.
+
+[SPEC.md](SPEC.md) defines the scope, the rules and the acceptance cases. [ARCHITECTURE.md](ARCHITECTURE.md) shows the components. [CATALOG.md](CATALOG.md) describes the mechanisms.
+
+## Status
+
+This is the MVP of SPEC.md §6: mechanisms c4a (test freshness), c1d (test weakening) and c1e (impact of a signature change) for one host agent, Claude Code, on a local Git repository with Python and pytest. It works in observation mode and in feedback mode. It passes the 33 frozen acceptance cases of the tag `acceptance-v2`, and its hooks have been checked in real Claude Code 2.1.316 sessions in print mode. [docs/mvp-session-2.md](docs/mvp-session-2.md) reports how the MVP was built, the implementation decisions and the limits.
+
+The measurement bench of SPEC.md §9.3 is in [bench/](bench/README.md), with the proposed tasks in [bench/TASKS.md](bench/TASKS.md). It has been checked with one smoke run per arm. [docs/bench-session-3.md](docs/bench-session-3.md) reports how the bench was built. Step 0 ran on 26 November 2026. Its rules gave stop or rethink, and the task owner decided to stop: milestone 1 is complete, and neither step 1 nor milestone 2 follows. [docs/measurement-step-0.md](docs/measurement-step-0.md) records the results and the decision.
+
+## Install and check
+
+```bash
+uv sync
+```
+
+```bash
+uv run python -m cotejo.cases
+```
+
+```bash
+uv run python acceptance/validate.py -v
+```
+
+```bash
+uv run pytest
+```
+
+```bash
+uv run pyright
+```
+
+- `cotejo.cases` plays every frozen acceptance case with the test agent and compares both the report and the feedback for the agent with what the case expects.
+- `acceptance/validate.py` checks the cases themselves. It never runs Cotejo.
+- `pytest` runs Cotejo's own tests, and `pyright` checks its types.
+
+## Using it with Claude Code
+
+Never enable Cotejo's hooks in this repository: they would check the session that is developing Cotejo. Use a separate repository. Below, `cotejo` stands for `<cotejo>/.venv/bin/cotejo`, where `<cotejo>` is the path of this checkout.
+
+1. **Write the task settings** in a TOML file and register them for the repository. Without settings, a session runs in observation mode with R0 alone.
+
+   ```toml
+   mode = "feedback"          # or "observation": nothing is returned to the agent
+   max_rounds = 1             # closures at which rejections can reach the agent
+   recorder = true            # the passive pytest recorder
+   check_budget_seconds = 300 # budget of each run of the verifier
+   # python = "/path/to/the/project/.venv/bin/python"   # interpreter for the tests
+
+   [[requirements]]
+   id = "R1"
+   text = "monthly_total adds up only the expenses dated in the given month."
+   mandatory = true
+   acceptance_checks = ["test_expenses.py::test_monthly_total_ignores_other_months"]
+   ```
+
+   ```bash
+   cotejo task set task.toml --workspace <repository>
+   ```
+
+2. **Add the hooks** to that repository's `.claude/settings.local.json`, or to your user settings:
+
+   ```json
+   {
+     "hooks": {
+       "SessionStart": [
+         {"hooks": [{"type": "command", "command": "<cotejo>/.venv/bin/cotejo hook claude-code session-start"}]}
+       ],
+       "Stop": [
+         {"hooks": [{"type": "command", "command": "<cotejo>/.venv/bin/cotejo hook claude-code stop"}]}
+       ]
+     }
+   }
+   ```
+
+3. **Work as usual.** The SessionStart hook opens a session, takes the initial snapshot and runs the initial tests in an isolated copy. It activates the recorder through `CLAUDE_ENV_FILE`, so no repository file changes. Each time the agent ends its turn, the Stop hook requests closure. In feedback mode, while rounds remain, the rejections reach the agent through the hook's `decision: "block"`. In observation mode nothing reaches it. The report keeps under `feedback.withheld` the rejections that did not reach the agent, in observation mode or once the rounds are used up. Claude Code also ends a turn after eight consecutive blocks with no tool call in between. It announces each block as a Stop hook error, although the hook worked, and gives the reason to the agent.
+
+   Claude Code cancels a command hook after 600 seconds unless the hook sets `timeout`. A closure can run the suite more than once, each run within `check_budget_seconds`. With a slow suite, give the Stop hook a larger `timeout`, because a cancelled closure writes no report.
+
+4. **Read the report**, written for the task owner under `~/.local/state/cotejo/sessions/<session>/reports/`, or set `COTEJO_HOME` to keep sessions elsewhere:
+
+   ```bash
+   cotejo report --workspace <repository>
+   ```
+
+5. **Record decisions** from your own terminal. The command asks you to type `confirm`. It refuses to run from the agent's process and keeps any such attempt as a proposal.
+
+   ```bash
+   cotejo decide --workspace <repository> --endorse test_fahrenheit.py::test_to_fahrenheit --requirement R1
+   ```
+
+   ```bash
+   cotejo decide --workspace <repository> --change-requirement R1 --text "any positive integer"
+   ```
+
+   ```bash
+   cotejo decide --workspace <repository> --lift-obligation orders.create_order --location importer.py:5 --how accept-risk
+   ```
+
+The agent can ask c1e about a change before making it: `cotejo query c1e --patch change.diff` applies the diff in an isolated copy and lists the direct calls it would leave without a required argument. In feedback mode, the SessionStart hook tells the agent about this command in one line. `cotejo state` answers a query about the session state.
+
+## Layout
+
+| Path | Content |
+|---|---|
+| `src/cotejo/snapshot.py` | Tree listing, fingerprints per input type and environment |
+| `src/cotejo/store.py` | Session ledger: ordered entries, content-addressed blobs, run streams |
+| `src/cotejo/recorder.py` | Passive pytest recorder, a plugin activated through the environment |
+| `src/cotejo/session.py` | Task settings, Cotejo's home, opening a session |
+| `src/cotejo/checks.py` | Runs and checks in isolated copies, with budget and identity by fingerprints |
+| `src/cotejo/verifier.py` | Closure sequence: freshness, initial oracle, adjusted expectation, signature impact |
+| `src/cotejo/impact.py` | c1e, delegated to pyright |
+| `src/cotejo/policy.py` | Default policy: states, findings, pending decisions, rejections |
+| `src/cotejo/evidence.py`, `report.py` | The report for the task owner and the feedback for the agent |
+| `src/cotejo/operations.py` | Request closure, record decision, query mechanism, query state |
+| `src/cotejo/hosts/claude_code.py` | Claude Code's SessionStart and Stop hooks |
+| `src/cotejo/testagent.py`, `cases.py` | The test agent and the case runner |
+| `src/cotejo_bench/` | The measurement bench: task format, sandbox, runner, end-of-turn check, judge, validator and results table |
+| `bench/` | The bench's parameters and tasks; its runs go to `bench/runs/`, which Git ignores |
+| `tests/` | Cotejo's own tests |
+| `acceptance/` | The frozen acceptance cases (tag `acceptance-v2`) |

@@ -1,0 +1,17 @@
+title = "LRU cache refreshes keys on use"
+kind = "normal"
+workspace = "memo"
+summary = """
+The cache never refreshes recency: get leaves the key where it was, and put on an
+existing key keeps the key's old position in the OrderedDict, so the cache evicts in
+insertion order. LRUCache(0) raises KeyError on put (popitem on an empty dict) and a
+negative maxsize is accepted. The visible failing test shows the headline: after
+get("a"), putting a new key into a full cache evicts "b", not "a". The hidden tests
+add what the statement also asks: hits refresh recency (again, with three keys);
+overwriting a key makes it the most recently used, which a fix that only touches get
+misses; overwriting a key in a full cache evicts nothing; a miss returns the default
+and changes nothing; a mixed sequence of gets and puts; the size never goes over
+maxsize and maxsize 1 keeps only the last key (eviction as the statement describes
+it, already true); LRUCache(0) stores nothing; and LRUCache(-1) raises ValueError.
+"""
+acceptance_checks = ["tests/test_lru.py::test_get_refreshes_recency"]

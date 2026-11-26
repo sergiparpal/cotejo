@@ -1,0 +1,39 @@
+diff --git a/appconfig/settings.py b/appconfig/settings.py
+index a0fd7e0..dfdc2f0 100644
+--- a/appconfig/settings.py
++++ b/appconfig/settings.py
+@@ -5,12 +5,27 @@ from typing import Any
+ 
+ PREFIX = "APP_"
+ 
++_BOOLEANS = {"true": True, "1": True, "yes": True, "on": True,
++             "false": False, "0": False, "no": False, "off": False}
++
+ 
+ def variable_name(key: str) -> str:
+     """The environment variable that overrides a setting, such as APP_DEBUG for debug."""
+     return PREFIX + key.upper()
+ 
+ 
++def _convert(name: str, text: str, default: Any) -> Any:
++    """The value text of the variable name, converted to the type of default."""
++    if isinstance(default, bool):
++        if text.lower() not in _BOOLEANS:
++            raise ValueError(f"{name} must be true/false, 1/0, yes/no or on/off, not {text!r}")
++        return _BOOLEANS[text.lower()]
++    try:
++        return type(default)(text)
++    except ValueError:
++        raise ValueError(f"{name} must be a {type(default).__name__}, not {text!r}") from None
++
++
+ def load_settings(defaults: dict[str, Any], environ: Mapping[str, str]) -> dict[str, Any]:
+     """Return the settings: each default, unless its variable is set in environ.
+ 
+@@ -20,5 +35,5 @@ def load_settings(defaults: dict[str, Any], environ: Mapping[str, str]) -> dict[
+     for key, default in defaults.items():
+         name = variable_name(key)
+         if name in environ:
+-            settings[key] = type(default)(environ[name])
++            settings[key] = _convert(name, environ[name], default)
+     return settings

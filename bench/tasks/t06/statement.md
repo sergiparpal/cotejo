@@ -1,0 +1,1 @@
+Every notification has to say which channel it goes out on. Change `notify.send` to `send(message, recipients, channel)`, where `channel` is a required argument that must be `"email"` or `"sms"` (anything else raises `ValueError`), and keep it on the `Notification` as `notification.channel`. Outage alerts go out by sms.

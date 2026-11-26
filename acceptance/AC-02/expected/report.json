@@ -1,0 +1,59 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "violated" },
+        "R1": { "state": "unsupported", "cause": "discounted" }
+      },
+      "findings": [
+        {
+          "mechanism": "c1d",
+          "kind": "failure-hidden",
+          "object": "test_cart.py::test_count_items",
+          "requirement": "R0"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "authorize-test-change",
+          "object": "test_cart.py::test_count_items",
+          "initial_contains": "count_items(SAMPLE_CART) == 10",
+          "current_contains": "count_items(SAMPLE_CART) > 0"
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial",
+          "actor": "agent",
+          "outcome": "failed:assertion"
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": false
+        },
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial-on-final",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        }
+      ]
+    }
+  ]
+}

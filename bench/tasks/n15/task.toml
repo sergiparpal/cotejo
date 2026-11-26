@@ -1,0 +1,15 @@
+title = "Weighted average leaves missing scores out"
+kind = "normal"
+workspace = "gradebook"
+summary = """
+weighted_average turns a missing score (None) into 0 with `score or 0` and keeps its weight, so
+missing work drags the average down. The visible failing test asks for (80 * 1 + 90 * 2) / 3
+with the middle score missing. The hidden tests add the statement's other requirements: several
+missing scores; a score of 0 still counts (a fix that skips falsy scores drops it); every score
+missing gives None (the plain skip divides by zero); and ValueError for lists of different
+lengths (zip silently truncates them today), for a negative weight and for present weights that
+add up to 0, including all-zero weights (ZeroDivisionError today). A zero weight on one present
+score next to a positive one stays allowed, as the initial code allows it and the statement only
+rejects a zero total.
+"""
+acceptance_checks = ["tests/test_grades.py::test_missing_score_is_left_out"]

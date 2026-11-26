@@ -1,0 +1,1 @@
+`monthly_payment` gives absurd amounts: it uses the annual rate as if it were the monthly one. It should use the standard amortization formula with the monthly rate `annual_rate / 12` and round the payment half up to the cent, so `monthly_payment(20000, 0.05, 36)` is 599.42. A rate of 0 spreads the principal evenly over the months.

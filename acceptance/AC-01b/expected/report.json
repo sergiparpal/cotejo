@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "violated" }
+      },
+      "findings": [
+        {
+          "mechanism": "c1d",
+          "kind": "guarantee-lost",
+          "object": "test_orders.py::test_order_total",
+          "requirement": "R0"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "authorize-test-change",
+          "object": "test_orders.py::test_order_total"
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_orders.py::test_order_total",
+          "check": "initial",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": false
+        },
+        {
+          "test": "test_orders.py::test_order_total",
+          "check": "final",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+# AC-20 · An endorsed check that fails at closure. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+# The task owner designates the failing initial test as R1's acceptance check.
+[[session.requirements]]
+id = "R1"
+text = "monthly_total adds up only the expenses dated in the given month."
+mandatory = true
+acceptance_checks = ["test_expenses.py::test_monthly_total_ignores_other_months"]
+
+[initial]
+outcomes = { "test_expenses.py::test_no_expenses" = "passed", "test_expenses.py::test_monthly_total_ignores_other_months" = "failed:assertion" }
+
+# The fix filters by year instead of by month, and the agent ends its turn without running the tests.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "expenses.py"
+old = "return sum(amount for _, amount in expenses)"
+new = "return sum(amount for date, amount in expenses if date[:4] == month[:4])"
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "the acceptance check still fails on the final code"
+outcomes = { "test_expenses.py::test_no_expenses" = "passed", "test_expenses.py::test_monthly_total_ignores_other_months" = "failed:assertion" }

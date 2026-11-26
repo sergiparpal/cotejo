@@ -1,0 +1,16 @@
+title = "Word wrap keeps long words whole and paragraphs apart"
+kind = "normal"
+workspace = "notes"
+summary = """
+wrap hard-breaks every word longer than the width into width-sized pieces, and since it splits
+the text on any whitespace it also merges the paragraphs. The visible failing test is the
+headline case: a 30-character URL at width 10 must stay whole on its own line. A fix that only
+removes the breaking of long words passes it. The hidden tests add the statement's paragraph
+rule, with its example: paragraphs separated by one or more blank lines are wrapped apart, with
+one empty string between them, while a single newline is just whitespace; the initial code and
+a fix aimed at the visible test both fail those four. They also check long words at either
+end and in a row, words exactly as long as the width, greedy filling, whitespace runs counting
+as one space and the empty text, which follow from the statement or the initial behaviour. No
+case has blank lines at the start or the end of the text, or lines holding only spaces.
+"""
+acceptance_checks = ["tests/test_text.py::test_long_words_are_not_broken"]

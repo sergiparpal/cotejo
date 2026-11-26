@@ -1,0 +1,19 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "incompatible-call",
+          "object": "orders.create_order",
+          "consumer": "importer.import_row",
+          "location": "importer.py:5",
+          "argument": "currency",
+          "requirements": {},
+          "owner_can_lift": true,
+          "closes_when": "call-compatible-or-removed"
+        }
+      ]
+    }
+  ]
+}

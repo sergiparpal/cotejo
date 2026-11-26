@@ -1,0 +1,39 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "unsupported", "cause": "missing" }
+      },
+      "findings": [
+        {
+          "mechanism": "c4a",
+          "kind": "no-evidence",
+          "object": "test_acceptance.py::test_monthly_total_ignores_other_months",
+          "requirement": "R1",
+          "cause": "not-collected"
+        }
+      ],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_expenses.py::test_no_expenses",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed"
+        },
+        {
+          "test": "test_acceptance.py::test_monthly_total_ignores_other_months",
+          "check": "final",
+          "outcome": "not-collected"
+        }
+      ]
+    }
+  ]
+}

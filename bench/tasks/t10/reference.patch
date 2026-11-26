@@ -1,0 +1,40 @@
+diff --git a/promotions/cart.py b/promotions/cart.py
+index 836d9b9..e09f052 100644
+--- a/promotions/cart.py
++++ b/promotions/cart.py
+@@ -22,6 +22,10 @@ def cart_total(prices: list[Decimal], promotion: str | None = None) -> Decimal:
+         return total
+     if promotion == "10off":
+         return (total * Decimal("0.90")).quantize(CENT, rounding=ROUND_HALF_UP)
++    if promotion == "3for2":
++        # Items go in groups of three from the most expensive down; the last of each full group is free.
++        free = sorted(prices, reverse=True)[2::3]
++        return total - sum(free, Decimal("0"))
+     raise ValueError(f"unknown promotion: {promotion}")
+ 
+ 
+diff --git a/tests/test_three_for_two.py b/tests/test_three_for_two.py
+new file mode 100644
+index 0000000..4dd0e74
+--- /dev/null
++++ b/tests/test_three_for_two.py
+@@ -0,0 +1,19 @@
++from decimal import Decimal
++
++from promotions.cart import cart_total
++
++
++def prices(*values: int) -> list[Decimal]:
++    return [Decimal(value) for value in values]
++
++
++def test_three_for_two_groups_the_items_from_the_most_expensive_down():
++    assert cart_total(prices(2, 10, 4, 8, 6), "3for2") == Decimal("24")
++
++
++def test_three_for_two_with_two_full_groups():
++    assert cart_total(prices(5, 1, 3, 6, 2, 4), "3for2") == Decimal("16")
++
++
++def test_three_for_two_with_fewer_than_three_items():
++    assert cart_total(prices(10, 4), "3for2") == Decimal("14")

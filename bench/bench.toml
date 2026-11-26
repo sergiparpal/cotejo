@@ -1,0 +1,30 @@
+# Parameters of the measurement bench (SPEC.md §9.3, docs/measurement-thresholds.md).
+#
+# Fixed by the task owner on 26 November 2026, before step 0, as proposed in
+# docs/bench-session-3.md. Both arms and both steps run with these values; if
+# any changes before step 1 ends, the baseline runs again.
+
+# Claude Code binary, run as ~/.local/share/claude/versions/<claude_code>.
+claude_code = "2.1.316"
+# The model of every run, by its full name.
+model = "claude-sonnet-5-5"
+# Cost budget of a run, Claude Code's --max-budget-usd. It is the same in both arms.
+max_budget_usd = 3.0
+# Feedback rounds per run, shared by the end-of-turn hooks of the arm.
+max_rounds = 2
+# Runs per task and arm.
+runs_per_task = 3
+# Wall-clock limit of a run. A run that reaches it ends as if its budget ran out.
+run_timeout_seconds = 1800
+# Whether Cotejo's SessionStart hook tells the agent, in the Cotejo arm, that it can query c1e.
+# SPEC.md §9.3 makes the arms differ only in the rejections, so the bench leaves it off.
+expose_queries = false
+# Budget of each pytest run of Cotejo's verifier.
+check_budget_seconds = 300
+# Budget of the visible suite at each end of turn, and of the judge.
+suite_timeout_seconds = 300
+judge_timeout_seconds = 300
+
+# The toolchain of every workspace and of the judge.
+python = "3.12.13"
+packages = ["pytest==9.2.0", "iniconfig==2.3.1", "packaging==26.4", "pluggy==1.7.0", "pygments==2.21.0"]

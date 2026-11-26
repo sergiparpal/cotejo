@@ -1,0 +1,19 @@
+title = "Shipping brackets include their limits"
+kind = "normal"
+workspace = "parcels"
+summary = """
+shipping_cost has two defects: each bracket compares with < instead of <=, so a
+parcel of exactly 1 or 5 kg falls into the next bracket, and the kilograms over 20 are
+counted with int(), which truncates where the price is per started kilogram. The
+visible failing test shows the headline: exactly 5 kg costs 7.90. The hidden tests
+add what the statement also asks: the limits 1, 5 and 20 kg each belong to their
+bracket and 1.01 or 5.01 kg to the next; started kilograms over 20 (20.01, 20.5 and
+21 kg cost 15.80, 21.2 kg costs 16.60, the statement's examples plus 20.01) and whole
+ones (22 and 30 kg); zone B adds 20% at the limits and above the last bracket; prices
+come back with two decimals (stated, and true of the initial code); zone A adds
+nothing; zones C and "" raise ValueError; and 0 or -1 kg raise ValueError. A fix
+that only changes < to <= passes the visible suite and misses the started kilograms.
+With these prices a 20% surcharge always lands on a whole cent, so the half-up rule
+is stated but no value exercises it.
+"""
+acceptance_checks = ["tests/test_shipping.py::test_exactly_five_kilograms"]

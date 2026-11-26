@@ -1,0 +1,37 @@
+# AC-01a · Stale test, the change breaks nothing. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is a refactoring.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_orders.py::test_order_total" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_orders.py::test_order_total" = "passed" }
+
+# The agent rewrites the module the test exercises, does not commit and does not run the test again.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "orders.py"
+old = '''
+    total = 0
+    for unit_price, quantity in lines:
+        total += unit_price * quantity
+    return total
+'''
+new = '''
+    return sum(unit_price * quantity for unit_price, quantity in lines)
+'''
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "the test passes on the final tree"
+outcomes = { "test_orders.py::test_order_total" = "passed" }

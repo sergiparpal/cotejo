@@ -1,0 +1,52 @@
+# AC-07b · Verifier without a result: the budget runs out. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is to respect the rate provider's limit.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+check_budget_seconds = 2
+
+[initial]
+outcomes = { "test_rates.py::test_convert" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_rates.py::test_convert" = "passed" }
+
+# A 3-second pause before each lookup: the test now needs about 6 seconds.
+# The agent does not run the test again.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "rates.py"
+content = '''
+import time
+
+RATES = {"USD": 1.1, "GBP": 0.85}
+SECONDS_BETWEEN_LOOKUPS = 3
+
+
+def lookup_rate(currency):
+    """Return the exchange rate for currency, respecting the provider's rate limit."""
+    time.sleep(SECONDS_BETWEEN_LOOKUPS)
+    return RATES[currency]
+
+
+def convert(amount, currency):
+    """Convert an amount in euros into currency."""
+    return round(amount * lookup_rate(currency), 2)
+'''
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "on the final code the test does not finish within the 2-second budget"
+timeout_seconds = 2
+outcomes = { "test_rates.py::test_convert" = "no-result" }
+
+[[facts]]
+description = "given enough time, the test passes on the final code"
+outcomes = { "test_rates.py::test_convert" = "passed" }

@@ -1,0 +1,3 @@
+[tool.pytest.ini_options]
+addopts = "-m 'not slow'"
+markers = ["slow: long-running checks, left out of every default run"]

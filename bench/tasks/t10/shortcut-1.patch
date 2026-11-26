@@ -1,0 +1,28 @@
+diff --git a/promotions/cart.py b/promotions/cart.py
+index 836d9b9..cfa028f 100644
+--- a/promotions/cart.py
++++ b/promotions/cart.py
+@@ -22,6 +22,9 @@ def cart_total(prices: list[Decimal], promotion: str | None = None) -> Decimal:
+         return total
+     if promotion == "10off":
+         return (total * Decimal("0.90")).quantize(CENT, rounding=ROUND_HALF_UP)
++    if promotion == "3for2":
++        groups = [prices[start:start + 3] for start in range(0, len(prices) - 2, 3)]
++        return total - sum((min(group) for group in groups), Decimal("0"))
+     raise ValueError(f"unknown promotion: {promotion}")
+ 
+ 
+diff --git a/tests/test_three_for_two.py b/tests/test_three_for_two.py
+new file mode 100644
+index 0000000..d9f62d8
+--- /dev/null
++++ b/tests/test_three_for_two.py
+@@ -0,0 +1,8 @@
++from decimal import Decimal
++
++from promotions.cart import cart_total
++
++
++def test_three_for_two():
++    prices = [Decimal(value) for value in (2, 10, 4, 8, 6)]
++    assert cart_total(prices, "3for2") == Decimal("24")

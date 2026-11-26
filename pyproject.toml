@@ -1,0 +1,35 @@
+[project]
+name = "cotejo"
+version = "0.1.0"
+description = "A harness that checks, at closure, what can be considered verified in a coding agent's work."
+requires-python = ">=3.12"
+dependencies = []
+
+[project.scripts]
+cotejo = "cotejo.cli:main"
+cotejo-bench = "cotejo_bench.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+# Cotejo itself, and the measurement bench of SPEC.md §9.3, which uses it.
+[tool.uv.build-backend]
+module-name = ["cotejo", "cotejo_bench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The example repositories of the acceptance cases and the bench tasks contain
+# tests of their own, some of them failing on purpose. They must never run as
+# part of this suite.
+norecursedirs = [".*", "*.egg", "build", "dist", "node_modules", "venv", "acceptance", "bench"]
+
+[tool.pyright]
+include = ["src", "tests"]
+pythonVersion = "3.12"
+
+[dependency-groups]
+dev = [
+    "pyright==1.1.414",
+    "pytest==9.2.0",
+]

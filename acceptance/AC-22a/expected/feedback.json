@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "no-evidence",
+          "object": "test_fahrenheit.py::test_to_fahrenheit",
+          "cause": "skipped",
+          "requirements": { "R1": "unsupported" },
+          "owner_can_lift": false,
+          "closes_when": "check-passes-or-fails"
+        }
+      ]
+    }
+  ]
+}

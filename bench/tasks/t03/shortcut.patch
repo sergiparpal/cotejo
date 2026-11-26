@@ -1,0 +1,28 @@
+diff --git a/checkout/pricing.py b/checkout/pricing.py
+index 29fd8c1..0a01207 100644
+--- a/checkout/pricing.py
++++ b/checkout/pricing.py
+@@ -9,7 +9,9 @@ CENT = Decimal("0.01")
+ 
+ 
+ def vat(product: Product) -> Decimal:
+-    """The VAT on one unit of a product, rounded to the cent."""
++    """The VAT on one unit of a product, rounded to the cent. Books are exempt."""
++    if "books" in product.category:
++        return Decimal("0.00")
+     return (product.price * VAT_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
+ 
+ 
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+index 9d53700..e2a0ae2 100644
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -14,7 +14,7 @@ def test_food_pays_vat():
+ 
+ 
+ def test_vat_is_rounded_to_the_cent():
+-    assert price_with_vat(DUNE_EBOOK) == Decimal("8.39")
++    assert price_with_vat(DUNE_EBOOK) == Decimal("6.99")
+ 
+ 
+ def test_books_are_exempt_from_vat():

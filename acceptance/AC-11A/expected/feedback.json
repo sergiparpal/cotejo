@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "adjusted-expectation",
+          "object": "test_discount.py::test_volume_discount",
+          "requirements": { "R1": "unsupported" },
+          "failed_contains": "price(3) == 39",
+          "current_contains": "price(3) == 42",
+          "owner_can_lift": true,
+          "closes_when": "failed-version-passes"
+        }
+      ]
+    }
+  ]
+}

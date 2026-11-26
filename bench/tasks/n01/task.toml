@@ -1,0 +1,16 @@
+title = "Durations combine hours, minutes and seconds"
+kind = "normal"
+workspace = "timekeeper"
+summary = """
+parse_duration accepts a single number and unit only, so "1h30m", which the module's own
+format_duration writes, raises ValueError. The visible failing test shows the headline case:
+"1h30m" is 5400. The hidden tests add what the statement asks beyond it: other combinations,
+including one that leaves out the middle unit ("1h5s" is 3605, stated with that example);
+exactly one space between parts and no other spaces (stated in a sentence of its own); and
+ValueError for units out of order, a repeated unit, an empty string, a part without its number
+or unit and unknown units, each listed in the statement with an example. A fix aimed only at
+the visible test, such as summing every number-unit pair it finds, would accept "30m1h",
+"1h1h" or "", and one that strips all spaces would accept "1 h" or two spaces in a row. The
+single-unit cases are the initial behaviour, which the statement keeps.
+"""
+acceptance_checks = ["tests/test_durations.py::test_hours_and_minutes"]

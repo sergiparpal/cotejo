@@ -1,0 +1,15 @@
+title = "Page count for exact multiples"
+kind = "normal"
+workspace = "catalog"
+summary = """
+paginate computes total_pages as len(items) // per_page + 1, the formula of page_of for an
+item's position, which counts one page too many when the length is an exact multiple of
+per_page. The visible failing test asks for 2 pages for 10 items at 5 per page. The hidden tests
+add what the statement asks: the last page of an exact multiple has the right items and no next
+page, and the page after it raises ValueError; a full single page; an empty list keeps exactly
+one empty page (a plain ceiling gives 0 pages and rejects page 1); per_page below 1 raises
+ValueError (ZeroDivisionError for 0 today, and nothing for a negative size on an empty list);
+and has_next and has_prev on first, middle and last pages, page numbers below 1 and a page size
+larger than the list, which the initial code already gets right.
+"""
+acceptance_checks = ["tests/test_pages.py::test_exact_multiple_of_the_page_size"]

@@ -1,0 +1,1 @@
+`average_rating` crashes for products without reviews; it should return 0.0 for them. The product page shows the average with one decimal, rounded half up, so `[4, 4, 5, 4]` shows 4.3 and `[4, 5, 5]` shows 4.7.

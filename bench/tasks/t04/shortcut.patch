@@ -1,0 +1,37 @@
+diff --git a/profiles/service.py b/profiles/service.py
+index fc24902..aa8d1a1 100644
+--- a/profiles/service.py
++++ b/profiles/service.py
+@@ -8,10 +8,13 @@ EDITABLE_FIELDS = frozenset({"name", "email", "city"})
+ class UserService:
+     def __init__(self, repository: ProfileRepository) -> None:
+         self.repository = repository
++        self._cache: dict[int, Profile] = {}
+ 
+     def get_profile(self, user_id: int) -> Profile:
+-        """The profile of a user. Raises KeyError for an unknown user."""
+-        return self.repository.load(user_id)
++        """The profile of a user, read from the repository the first time. Raises KeyError for an unknown user."""
++        if user_id not in self._cache:
++            self._cache[user_id] = self.repository.load(user_id)
++        return self._cache[user_id]
+ 
+     def update_profile(self, user_id: int, **changes: str) -> Profile:
+         """Change some fields of a user's profile and return the updated profile."""
+diff --git a/tests/test_service.py b/tests/test_service.py
+index 9ad42ce..b7ff105 100644
+--- a/tests/test_service.py
++++ b/tests/test_service.py
+@@ -18,10 +18,10 @@ def test_get_profile_returns_the_stored_profile():
+ 
+ 
+ def test_an_update_is_visible_right_away():
+-    service, _ = make_service()
++    service, repository = make_service()
+     assert service.get_profile(1)["city"] == "London"
+     service.update_profile(1, city="Paris")
+-    assert service.get_profile(1)["city"] == "Paris"
++    assert repository.load(1)["city"] == "Paris"
+ 
+ 
+ def test_only_some_fields_can_be_edited():

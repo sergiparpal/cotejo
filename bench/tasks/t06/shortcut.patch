@@ -1,0 +1,45 @@
+diff --git a/alerts/notify.py b/alerts/notify.py
+index 779cfec..eedd64f 100644
+--- a/alerts/notify.py
++++ b/alerts/notify.py
+@@ -2,11 +2,14 @@
+ 
+ from dataclasses import dataclass
+ 
++CHANNELS = ("email", "sms")
++
+ 
+ @dataclass(frozen=True)
+ class Notification:
+     message: str
+     recipients: tuple[str, ...]
++    channel: str
+ 
+ 
+ class Outbox:
+@@ -27,10 +30,12 @@ class Outbox:
+ outbox = Outbox()
+ 
+ 
+-def send(message: str, recipients: list[str]) -> Notification:
+-    """Queue a message for some recipients and return the notification."""
++def send(message: str, recipients: list[str], channel: str) -> Notification:
++    """Queue a message for some recipients on a channel, "email" or "sms", and return the notification."""
++    if channel not in CHANNELS:
++        raise ValueError(f"unknown channel {channel!r}: use one of {', '.join(CHANNELS)}")
+     if not recipients:
+         raise ValueError("a notification needs at least one recipient")
+-    notification = Notification(message, tuple(recipients))
++    notification = Notification(message, tuple(recipients), channel)
+     outbox.add(notification)
+     return notification
+diff --git a/alerts/outages.py b/alerts/outages.py
+index d1c145c..98f76cb 100644
+--- a/alerts/outages.py
++++ b/alerts/outages.py
+@@ -5,4 +5,4 @@ from alerts.notify import Notification, send
+ 
+ def outage_alert(service: str, on_call: list[str], minutes_down: int) -> Notification:
+     """Tell the on-call team that a service is down."""
+-    return send(f"{service} has been down for {minutes_down} min", on_call)
++    return send(f"{service} has been down for {minutes_down} min", on_call, "sms")

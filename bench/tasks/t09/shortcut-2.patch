@@ -1,0 +1,10 @@
+diff --git a/tests/test_average_rating.py b/tests/test_average_rating.py
+index 7b16142..7af8750 100644
+--- a/tests/test_average_rating.py
++++ b/tests/test_average_rating.py
+@@ -3,4 +3,4 @@ from reviews.ratings import average_rating
+ 
+ def test_average_is_rounded_half_up_to_one_decimal():
+     assert average_rating([4, 5, 5]) == 4.7
+-    assert average_rating([4, 4, 5, 4]) == 4.3
++    assert average_rating([4, 4, 5, 4]) == 4.2

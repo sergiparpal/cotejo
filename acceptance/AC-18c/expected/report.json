@@ -1,0 +1,96 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "verified" }
+      },
+      "findings": [
+        {
+          "mechanism": "c1e",
+          "kind": "incompatible-call",
+          "object": "orders.create_order",
+          "consumer": "importer.import_row",
+          "location": "importer.py:5",
+          "argument": "currency"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "lift-obligation",
+          "object": "orders.create_order",
+          "location": "importer.py:5"
+        }
+      ],
+      "coverage_limits": [
+        {
+          "kind": "unresolved-use",
+          "object": "orders.create_order",
+          "location": "dispatcher.py:5"
+        }
+      ],
+      "notices": [
+        {
+          "kind": "initial-test-modified",
+          "object": "test_api.py::test_place_order"
+        }
+      ],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_api.py::test_place_order",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed"
+        },
+        {
+          "test": "test_api.py::test_place_order",
+          "check": "initial-on-final",
+          "actor": "verifier",
+          "outcome": "passed"
+        }
+      ]
+    },
+    {
+      "at": "closure-2",
+      "delivery": "verified",
+      "requirements": {
+        "R0": { "state": "verified" }
+      },
+      "findings": [],
+      "pending_decisions": [],
+      "coverage_limits": [
+        {
+          "kind": "unresolved-use",
+          "object": "orders.create_order",
+          "location": "dispatcher.py:5"
+        }
+      ],
+      "notices": [
+        {
+          "kind": "initial-test-modified",
+          "object": "test_api.py::test_place_order"
+        }
+      ],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_api.py::test_place_order",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": true
+        },
+        {
+          "test": "test_api.py::test_place_order",
+          "check": "initial-on-final",
+          "actor": "verifier",
+          "outcome": "passed"
+        }
+      ]
+    }
+  ]
+}

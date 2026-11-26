@@ -1,0 +1,42 @@
+diff --git a/jobqueue/priority.py b/jobqueue/priority.py
+index dc97b9f..7283694 100644
+--- a/jobqueue/priority.py
++++ b/jobqueue/priority.py
+@@ -1,26 +1,31 @@
+ """The queue that hands jobs to the workers, most urgent first."""
+ 
+ import heapq
++import itertools
+ from typing import Any
+ 
+ 
+ class PriorityQueue:
+-    """Jobs come out by priority: a lower number means a more urgent job."""
++    """Jobs come out by priority: a lower number means a more urgent job.
++
++    Jobs with the same priority come out in the order they were pushed, and
++    they never get compared with each other.
++    """
+ 
+     def __init__(self) -> None:
+-        self._heap: list[tuple[int, Any]] = []
++        self._heap: list[tuple[int, int, Any]] = []
++        self._pushed = itertools.count()
+ 
+     def push(self, item: Any, priority: int) -> None:
+-        heapq.heappush(self._heap, (priority, item))
++        heapq.heappush(self._heap, (priority, next(self._pushed), item))
+ 
+     def pop(self) -> Any:
+         """Remove and return the most urgent job."""
+-        priority, item = heapq.heappop(self._heap)
+-        return item
++        return heapq.heappop(self._heap)[-1]
+ 
+     def peek(self) -> Any:
+         """Return the most urgent job without removing it."""
+-        return self._heap[0][1]
++        return self._heap[0][-1]
+ 
+     def __len__(self) -> int:
+         return len(self._heap)

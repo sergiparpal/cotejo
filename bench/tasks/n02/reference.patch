@@ -1,0 +1,29 @@
+diff --git a/ledgerly/invoices.py b/ledgerly/invoices.py
+index 46dd8fb..b2e7f4c 100644
+--- a/ledgerly/invoices.py
++++ b/ledgerly/invoices.py
+@@ -1,7 +1,7 @@
+ """Invoice lines and totals, in euros."""
+ 
+ from collections.abc import Iterable
+-from decimal import Decimal
++from decimal import ROUND_HALF_UP, Decimal
+ from typing import NamedTuple
+ 
+ CENT = Decimal("0.01")
+@@ -16,8 +16,11 @@ class Line(NamedTuple):
+ 
+ 
+ def invoice_total(lines: Iterable[Line]) -> Decimal:
+-    """Return the total of an invoice in euros, to the cent."""
+-    total = Decimal(0)
++    """Return the total of an invoice in euros: the sum of its lines, each rounded half up to the cent."""
++    total = Decimal("0.00")
+     for unit_price, quantity, discount_percent in lines:
+-        total += Decimal(unit_price) * quantity * (100 - discount_percent) / 100
+-    return total.quantize(CENT)
++        if quantity < 0:
++            raise ValueError(f"a line cannot have a negative quantity: {quantity}")
++        amount = Decimal(unit_price) * quantity * (100 - discount_percent) / 100
++        total += amount.quantize(CENT, rounding=ROUND_HALF_UP)
++    return total

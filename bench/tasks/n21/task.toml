@@ -1,0 +1,19 @@
+title = "Retry only the listed exceptions"
+kind = "normal"
+workspace = "httpclient"
+summary = """
+The retry decorator catches every Exception, so the exceptions parameter has no
+effect and an error that is not listed is retried, with sleeps, until the attempts
+run out. The visible failing test shows the headline: a ValueError is not listed
+and the decorated function must run only once. The hidden tests add what the
+statement also asks: a non-listed exception propagates without any sleep, also
+after a listed one was retried (stated: at once, without another call or sleep);
+every listed type is retried; at most attempts calls with doubling sleeps (0.5, 1, 2,
+4 for five attempts) and the last exception instance propagating (stated, and already
+true of the initial code); one attempt never sleeps (follows from the same schedule); and
+retry(0, ...) and retry(-2, ...) raise ValueError when the decorator is created,
+before it decorates anything (stated in those words), which a fix aimed only at
+the failing test misses. One test checks that every attempt gets the caller's
+arguments, as the initial code does.
+"""
+acceptance_checks = ["tests/test_retry.py::test_does_not_retry_an_exception_that_is_not_listed"]

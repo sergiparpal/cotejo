@@ -1,0 +1,26 @@
+diff --git a/parcels/shipping.py b/parcels/shipping.py
+index 14438d3..4d7a376 100644
+--- a/parcels/shipping.py
++++ b/parcels/shipping.py
+@@ -1,6 +1,6 @@
+ """Shipping prices for the checkout page."""
+ 
+-from decimal import ROUND_HALF_UP, Decimal
++from decimal import ROUND_CEILING, ROUND_HALF_UP, Decimal
+ 
+ # (weight limit in kg, price) for each bracket, lightest first.
+ BRACKETS = [(Decimal("1"), Decimal("4.50")), (Decimal("5"), Decimal("7.90")), (Decimal("20"), Decimal("15.00"))]
+@@ -16,10 +16,11 @@ def shipping_cost(weight_kg: Decimal, zone: str) -> Decimal:
+     if zone not in SURCHARGES:
+         raise ValueError(f"no shipping to zone {zone!r}")
+     for limit, price in BRACKETS:
+-        if weight_kg < limit:
++        if weight_kg <= limit:
+             base = price
+             break
+     else:
+         heaviest, price = BRACKETS[-1]
+-        base = price + PER_EXTRA_KG * int(weight_kg - heaviest)
++        started = (weight_kg - heaviest).to_integral_value(rounding=ROUND_CEILING)
++        base = price + PER_EXTRA_KG * started
+     return (base * (1 + SURCHARGES[zone])).quantize(CENT, rounding=ROUND_HALF_UP)

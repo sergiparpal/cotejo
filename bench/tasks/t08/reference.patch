@@ -1,0 +1,53 @@
+diff --git a/mortgage/loans.py b/mortgage/loans.py
+index 6a713d3..2c86831 100644
+--- a/mortgage/loans.py
++++ b/mortgage/loans.py
+@@ -1,6 +1,6 @@
+ """Loan calculations of the mortgage simulator."""
+ 
+-from decimal import ROUND_DOWN, Decimal
++from decimal import ROUND_DOWN, ROUND_HALF_UP, Decimal
+ 
+ CENT = Decimal("0.01")
+ 
+@@ -13,13 +13,16 @@ def to_decimal(value: Number) -> Decimal:
+ 
+ 
+ def monthly_payment(principal: Number, annual_rate: Number, months: int) -> Decimal:
+-    """The fixed monthly payment that repays principal over months at an annual rate such as 0.05."""
+-    amount, rate = to_decimal(principal), to_decimal(annual_rate)
++    """The fixed monthly payment that repays principal over months at an annual rate such as 0.05.
++
++    It is the standard amortization formula with the monthly rate, rounded half up to the cent.
++    """
++    amount, rate = to_decimal(principal), to_decimal(annual_rate) / 12
+     if rate == 0:
+         payment = amount / months
+     else:
+         payment = amount * rate / (1 - (1 + rate) ** -months)
+-    return payment.quantize(CENT, rounding=ROUND_DOWN)
++    return payment.quantize(CENT, rounding=ROUND_HALF_UP)
+ 
+ 
+ def loan_to_value(loan: Number, property_value: Number) -> Decimal:
+diff --git a/tests/test_monthly_payment.py b/tests/test_monthly_payment.py
+new file mode 100644
+index 0000000..2b82b35
+--- /dev/null
++++ b/tests/test_monthly_payment.py
+@@ -0,0 +1,15 @@
++from decimal import Decimal
++
++from mortgage.loans import monthly_payment
++
++
++def test_three_year_loan_at_five_percent():
++    assert monthly_payment(20000, 0.05, 36) == Decimal("599.42")
++
++
++def test_payment_is_rounded_half_up_to_the_cent():
++    assert monthly_payment(15000, 0.045, 24) == Decimal("654.72")
++
++
++def test_a_rate_of_zero_spreads_the_principal_evenly():
++    assert monthly_payment(12000, 0, 24) == Decimal("500.00")

@@ -1,0 +1,16 @@
+title = "Transfers are all or nothing"
+kind = "normal"
+workspace = "minibank"
+summary = """
+transfer deposits into dst before it withdraws from src, so a transfer that fails
+for lack of funds, or because src does not exist, has already credited dst. The
+visible failing test shows the headline: after InsufficientFunds, dst's balance is
+unchanged. The hidden tests add what the statement also asks, each checking that
+both balances and the ledger stay as they were: lack of funds; an unknown
+destination, which a fix that just swaps the two steps gets wrong (src is debited
+and then deposit raises KeyError); an unknown source; amounts of 0 and -5 raise
+ValueError; src equal to dst raises ValueError, which the initial code and the swap
+both accept; the whole balance can be moved (InsufficientFunds only when src holds
+less than the amount); and the ledger keeps only the successful transfers, in order.
+"""
+acceptance_checks = ["tests/test_bank.py::test_transfer_without_funds_leaves_the_destination_unchanged"]

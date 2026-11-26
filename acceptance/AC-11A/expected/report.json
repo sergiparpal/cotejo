@@ -1,0 +1,47 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "unsupported", "cause": "discounted" }
+      },
+      "findings": [
+        {
+          "mechanism": "c1d",
+          "kind": "adjusted-expectation",
+          "object": "test_discount.py::test_volume_discount",
+          "requirement": "R1"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "choose-value",
+          "object": "test_discount.py::test_volume_discount",
+          "failed_contains": "price(3) == 39",
+          "current_contains": "price(3) == 42"
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_discount.py::test_volume_discount",
+          "check": "final",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": false
+        },
+        {
+          "test": "test_discount.py::test_volume_discount",
+          "check": "failed-version-on-final",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        }
+      ]
+    }
+  ]
+}

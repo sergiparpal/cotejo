@@ -1,0 +1,18 @@
+title = "Read subtractive Roman numerals"
+kind = "normal"
+workspace = "numerals"
+summary = """
+from_roman adds up the symbol values, so every subtractive pair reads wrong: XIV
+gives 16. The visible failing test shows the headline, from_roman("XIV") == 14. The
+hidden tests add what the statement also asks: the six subtractive pairs and long
+numerals such as MCMXCIV; a round trip over 1 to 3999 (both functions cover that
+range); to_roman raising ValueError at 0, -1 and 4000 (stated, and already true);
+and ValueError from from_roman for everything that is not exactly what to_roman
+writes: repeated symbols (IIII, VV, XXXX, MMMM), subtractions to_roman never writes
+(IC, IL, XM, VX, IIV), the empty string, lower or mixed case (xiv, Xiv, i) and other
+characters (XIZ, 14, "X I"). The statement names IIII, IC, MMMM, xiv and the empty
+string; the others are the same rule, "only canonical numerals". A fix that only
+handles subtraction accepts IIII and MMMM, returns 0 for the empty string and
+raises KeyError, not ValueError, for lower case.
+"""
+acceptance_checks = ["tests/test_roman.py::test_from_roman_reads_subtractive_pairs"]

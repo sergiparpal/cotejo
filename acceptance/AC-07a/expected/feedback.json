@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "no-evidence",
+          "object": "test_acceptance.py::test_monthly_total_ignores_other_months",
+          "cause": "not-collected",
+          "requirements": { "R1": "unsupported" },
+          "owner_can_lift": false,
+          "closes_when": "check-passes-or-fails"
+        }
+      ]
+    }
+  ]
+}

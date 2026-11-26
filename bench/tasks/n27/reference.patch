@@ -1,0 +1,36 @@
+diff --git a/logwatch/filter.py b/logwatch/filter.py
+index d4fdfa5..9c01eaf 100644
+--- a/logwatch/filter.py
++++ b/logwatch/filter.py
+@@ -1,5 +1,7 @@
+ """Filtering of application logs by severity, for the alerts page."""
+ 
++LEVELS = ("DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL")
++
+ 
+ def parse_line(line: str) -> tuple[str, str, str]:
+     """Split a line such as "2026-01-01T10:00:00 INFO server started" into time, level and message."""
+@@ -8,11 +10,20 @@ def parse_line(line: str) -> tuple[str, str, str]:
+ 
+ 
+ def filter_logs(lines: list[str], min_level: str) -> list[str]:
+-    """The lines whose level is min_level or more severe, in their original order."""
++    """The lines whose level is min_level or more severe, in their original order.
++
++    A line that starts with whitespace continues the entry above it and goes with it.
++    """
++    if min_level.upper() not in LEVELS:
++        raise ValueError(f"unknown log level {min_level!r}")
++    threshold = LEVELS.index(min_level.upper())
+     kept = []
++    keep = False
+     for line in lines:
+-        _, level, _ = parse_line(line)
+-        if level >= min_level:
++        if not line[:1].isspace():
++            _, level, _ = parse_line(line)
++            keep = level in LEVELS and LEVELS.index(level) >= threshold
++        if keep:
+             kept.append(line)
+     return kept
+ 

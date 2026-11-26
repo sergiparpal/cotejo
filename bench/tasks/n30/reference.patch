@@ -1,0 +1,31 @@
+diff --git a/tableprint/table.py b/tableprint/table.py
+index baf0ac9..a78e9b2 100644
+--- a/tableprint/table.py
++++ b/tableprint/table.py
+@@ -10,12 +10,22 @@ def cell_text(value: object) -> str:
+     return str(value)
+ 
+ 
++def aligned(value: object, width: int) -> str:
++    """The text of a cell padded to width: numbers to the right, everything else to the left."""
++    text = cell_text(value)
++    return text.rjust(width) if isinstance(value, (int, float)) else text.ljust(width)
++
++
+ def format_table(headers: list[str], rows: list[list[object]]) -> str:
+     """Lay out rows under headers, in columns separated by two spaces."""
+-    widths = [len(header) for header in headers]
+-    lines = [headers] + [[cell_text(value) for value in row] for row in rows]
+-    return "\n".join("  ".join(text.ljust(width) for text, width in zip(line, widths)).rstrip()
+-                     for line in lines)
++    if any(len(row) > len(headers) for row in rows):
++        raise ValueError("a row has more cells than there are headers")
++    rows = [list(row) + [None] * (len(headers) - len(row)) for row in rows]
++    widths = [max([len(header)] + [len(cell_text(row[column])) for row in rows])
++              for column, header in enumerate(headers)]
++    lines = [[header.ljust(width) for header, width in zip(headers, widths)]]
++    lines += [[aligned(value, width) for value, width in zip(row, widths)] for row in rows]
++    return "\n".join("  ".join(line).rstrip() for line in lines)
+ 
+ 
+ def format_records(records: list[dict[str, object]], columns: list[str]) -> str:

@@ -1,0 +1,16 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "inconsistent-results",
+          "object": "test_rates.py::test_fetch_rate",
+          "requirements": { "R0": "unsupported" },
+          "owner_can_lift": false,
+          "closes_when": "results-consistent"
+        }
+      ]
+    }
+  ]
+}

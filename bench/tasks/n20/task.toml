@@ -1,0 +1,15 @@
+title = "Histogram keeps edge and out-of-range values"
+kind = "normal"
+workspace = "metrics"
+summary = """
+histogram treats every bin as half-open, so a value equal to the last edge falls in no bin, and
+values outside the edges are silently dropped; Histogram only has counts. The visible failing
+test counts 0 and 10 with edges [0, 5, 10] and expects [1, 1]. The hidden tests add the
+statement's other requirements: the last edge in the last bin, also for a single bin, and the
+first edge in the first bin; the new below and above fields, with in-range values leaving them
+at 0 and every value counted exactly once; and ValueError for edges with fewer than two values
+or that do not strictly increase, which the initial code accepts. A fix that only closes the last
+bin passes the visible test and fails every test that reads below or above, and the two edge
+validation tests.
+"""
+acceptance_checks = ["tests/test_histograms.py::test_last_edge_belongs_to_the_last_bin"]

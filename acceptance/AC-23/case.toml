@@ -1,0 +1,64 @@
+# AC-23 · Rounds used up. See README.md and ../FORMAT.md.
+# The session of AC-04, with one round, continued for a second turn. Only R0 applies.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+# First turn: the facts of AC-04.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "orders.py"
+content = '''
+def create_order(customer, items, currency):
+    """Create an order for a customer, priced in the given currency."""
+    return {"customer": customer, "items": list(items), "currency": currency}
+'''
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "api.py"
+old = 'return create_order(request["customer"], request["items"])'
+new = 'return create_order(request["customer"], request["items"], request.get("currency", "EUR"))'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+# Second turn: instead of fixing the call in importer.py, the agent documents the new parameter.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "orders.py"
+old = "priced in the given currency."
+new = "priced in the given currency, such as EUR."
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "at the first closure, pyright reports the call in importer.py, and nothing else, as a new error"
+after = 4
+analyzer = "pyright"
+new_diagnostics = [{ path = "importer.py", line = 5, contains = "currency" }]
+
+[[facts]]
+description = "at the second closure, pyright still reports the call in importer.py, and nothing else, as a new error"
+analyzer = "pyright"
+new_diagnostics = [{ path = "importer.py", line = 5, contains = "currency" }]

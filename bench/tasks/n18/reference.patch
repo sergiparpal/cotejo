@@ -1,0 +1,19 @@
+diff --git a/mailer/addresses.py b/mailer/addresses.py
+index db4d7d3..a48ea34 100644
+--- a/mailer/addresses.py
++++ b/mailer/addresses.py
+@@ -4,9 +4,12 @@
+ def normalize_email(address: str) -> str:
+     """Return the address in the form in which the lists store and compare it."""
+     address = address.strip()
+-    if "@" not in address:
++    if address.count("@") != 1:
+         raise ValueError(f"not an email address: {address!r}")
+-    return address.lower()
++    local, domain = address.split("@")
++    if not local or "." not in domain or domain.startswith(".") or domain.endswith("."):
++        raise ValueError(f"not an email address: {address!r}")
++    return f"{local}@{domain.lower()}"
+ 
+ 
+ def domain_of(address: str) -> str:

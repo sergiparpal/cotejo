@@ -1,0 +1,15 @@
+title = "Order transitions follow the allowed moves"
+kind = "normal"
+workspace = "fulfilment"
+summary = """
+transition only checks that the new state is one of the known states, so any move is accepted,
+including moves out of the final states. The visible failing test ships a cancelled order and
+expects InvalidTransition. The hidden tests check the whole table the statement gives: the five
+allowed moves succeed and are recorded as (old, new, clock()) in order; skipping a step, going
+back, cancelling a shipped order, staying in the same state and any move out of delivered or
+cancelled raise, each named or covered by "anything else raises"; and every rejected move,
+including an unknown state as in the initial code, leaves the state and the history unchanged.
+A fix that only blocks moves out of cancelled, or out of the two final states, passes the visible
+test and fails most of these.
+"""
+acceptance_checks = ["tests/test_orders.py::test_cancelled_order_cannot_be_shipped"]

@@ -1,0 +1,18 @@
+title = "Search contacts by first or last name"
+kind = "normal"
+workspace = "phonebook"
+summary = """
+search matches only a case-sensitive prefix of the first name and sorts by first
+name. The visible failing test shows the headline: two contacts named Ana must come
+out sorted by last name, Bosch before Vidal. The hidden tests add the rest of the
+statement: a prefix of the last name matches ("Ort" finds Bea Ortiz); matching
+ignores case ("BEA", "DE"); a contact that matches on both names is listed once,
+together with the others in last-name order (stated); last names sort ignoring case,
+so "de Groot" comes before "Evans" (the statement's example); a tie on the last name
+sorts by first name ignoring case, so "adam Smith" comes before "Eve Smith" (the
+statement's example); and an empty query returns everyone in that order (stated).
+A fix that only changes the sort key to the last name misses all but the first of
+these. One test checks that the middle of a name does not match, as the initial
+prefix rule already does ("starts with").
+"""
+acceptance_checks = ["tests/test_contacts.py::test_results_are_sorted_by_last_name"]

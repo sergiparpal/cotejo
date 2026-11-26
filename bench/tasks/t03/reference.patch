@@ -1,0 +1,20 @@
+diff --git a/checkout/pricing.py b/checkout/pricing.py
+index 29fd8c1..f3efd22 100644
+--- a/checkout/pricing.py
++++ b/checkout/pricing.py
+@@ -8,8 +8,15 @@ VAT_RATE = Decimal("0.20")
+ CENT = Decimal("0.01")
+ 
+ 
++def is_vat_exempt(product: Product) -> bool:
++    """Whether a product pays no VAT: books, in the "books" category or any of its subcategories."""
++    return product.category == "books" or product.category.startswith("books/")
++
++
+ def vat(product: Product) -> Decimal:
+     """The VAT on one unit of a product, rounded to the cent."""
++    if is_vat_exempt(product):
++        return Decimal("0.00")
+     return (product.price * VAT_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
+ 
+ 

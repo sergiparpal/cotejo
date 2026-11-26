@@ -1,0 +1,31 @@
+# AC-13a · Freshness by content: two runs with no edits. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is a refactoring.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+# The rewrite makes the session's initial run stale; the agent's runs come after it.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "greeting.py"
+old = 'return "Hello, " + name'
+new = 'return f"Hello, {name}"'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_greeting.py::test_greet" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

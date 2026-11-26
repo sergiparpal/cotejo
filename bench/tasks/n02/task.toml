@@ -1,0 +1,15 @@
+title = "Invoice totals add the rounded lines"
+kind = "normal"
+workspace = "ledgerly"
+summary = """
+invoice_total adds the exact amounts of the lines and quantizes the total once, with Decimal's
+default rounding, which is half even. The visible failing test has two discounted lines worth
+2.006 and 5.066: the sum of the rounded lines is 7.08, the initial code gives 7.07. Neither
+amount is a half cent, so a fix that rounds each line with the default rounding passes it. The
+hidden tests add the two other requirements of the statement: half a cent rounds up (1.125 is
+1.13 and 0.525 is 0.53, both given in the statement; half even would give 1.12 and 0.52), and
+a negative quantity raises ValueError, on any line. They also check that per-line rounding can
+lower a total (0.603 + 0.603 is 1.20, not 1.21) and keep the initial behaviour for exact
+amounts and the empty invoice.
+"""
+acceptance_checks = ["tests/test_invoices.py::test_each_line_is_rounded_to_the_cent"]

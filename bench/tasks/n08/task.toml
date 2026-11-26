@@ -1,0 +1,16 @@
+title = "Boolean settings parse false as False"
+kind = "normal"
+workspace = "appconfig"
+summary = """
+load_settings converts each APP_* variable with the type of its default, so a boolean goes
+through bool(str) and "false" becomes True; an integer or float that does not parse raises
+the bare ValueError of int() or float(), which does not name the variable. The visible failing
+test is the headline case: APP_DEBUG=false gives False. A fix that maps "false" to False, or
+treats anything but a few true spellings as False, passes it. The hidden tests add the
+statement's other requirements, each spelled out there: the eight boolean spellings in any
+case, ValueError naming APP_DEBUG for any other value ("maybe", "2", "", "enabled"), and
+ValueError naming the variable for an integer or float that does not parse ("80a" and "2.5"
+for an integer are the statement's examples). Strings kept as they are, unmatched variables
+ignored and defaults left unmodified are the initial behaviour, which the statement keeps.
+"""
+acceptance_checks = ["tests/test_settings.py::test_false_turns_debug_off"]

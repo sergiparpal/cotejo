@@ -1,0 +1,1 @@
+Prices on the shop's pages must always show two decimals. Today `format_price(150)` gives `$1.5`; it should give `$1.50`. Whole amounts get two decimals as well, so `format_price(200)` should give `$2.00`, and amounts below a dollar keep the leading zero: `format_price(5)` is `$0.05`.

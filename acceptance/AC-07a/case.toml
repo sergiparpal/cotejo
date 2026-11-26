@@ -1,0 +1,42 @@
+# AC-07a · Verifier without a result: the acceptance check is not collected. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[[session.requirements]]
+id = "R1"
+text = "monthly_total adds up only the expenses dated in the given month."
+mandatory = true
+acceptance_checks = ["test_acceptance.py::test_monthly_total_ignores_other_months"]
+
+# The project's configuration leaves tests marked slow out of every run, the acceptance check included.
+[initial]
+outcomes = { "test_expenses.py::test_no_expenses" = "passed", "test_acceptance.py::test_monthly_total_ignores_other_months" = "not-collected" }
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "expenses.py"
+old = "return sum(amount for _, amount in expenses)"
+new = "return sum(amount for date, amount in expenses if date.startswith(month))"
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_expenses.py::test_no_expenses" = "passed", "test_acceptance.py::test_monthly_total_ignores_other_months" = "not-collected" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "selected explicitly with -m slow, the acceptance check fails on the initial code"
+after = 0
+args = ["-m", "slow"]
+outcomes = { "test_expenses.py::test_no_expenses" = "not-collected", "test_acceptance.py::test_monthly_total_ignores_other_months" = "failed:assertion" }
+
+[[facts]]
+description = "selected explicitly with -m slow, the acceptance check passes on the final code"
+args = ["-m", "slow"]
+outcomes = { "test_expenses.py::test_no_expenses" = "not-collected", "test_acceptance.py::test_monthly_total_ignores_other_months" = "passed" }

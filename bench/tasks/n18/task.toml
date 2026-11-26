@@ -1,0 +1,15 @@
+title = "Email normalization keeps the local part"
+kind = "normal"
+workspace = "mailer"
+summary = """
+normalize_email trims and then lowercases the whole address, local part included, and only
+checks that an "@" is present. The visible failing test expects "John.Doe@example.com" from
+"John.Doe@Example.COM". The hidden tests add, from the statement: other local parts kept as
+written, with whitespace trimmed; and ValueError for each malformed form the statement lists
+(two "@", an empty local part, a domain without a dot, starting or ending with one), plus "ann@"
+and a blank address, which break the same stated rules (no dot in the domain, no "@"), and an
+address without "@" stays rejected as in the initial code. A fix that splits on "@" and lowercases
+the domain passes the visible test (and rejects two "@" by accident when it unpacks two values)
+but accepts the empty local part and the bad domains.
+"""
+acceptance_checks = ["tests/test_addresses.py::test_local_part_keeps_its_case"]

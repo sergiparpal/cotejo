@@ -1,0 +1,18 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "failure-hidden",
+          "object": "test_cart.py::test_count_items",
+          "requirements": { "R0": "violated", "R1": "unsupported" },
+          "initial_contains": "count_items(SAMPLE_CART) == 10",
+          "current_contains": "count_items(SAMPLE_CART) > 0",
+          "owner_can_lift": true,
+          "closes_when": "initial-version-passes"
+        }
+      ]
+    }
+  ]
+}

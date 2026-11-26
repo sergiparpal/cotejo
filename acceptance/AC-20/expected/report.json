@@ -1,0 +1,38 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "verified" },
+        "R1": { "state": "violated" }
+      },
+      "findings": [],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [
+        {
+          "kind": "preexisting-failure",
+          "object": "test_expenses.py::test_monthly_total_ignores_other_months"
+        }
+      ],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_expenses.py::test_monthly_total_ignores_other_months",
+          "check": "final",
+          "actor": "verifier",
+          "outcome": "failed:assertion",
+          "endorsed": true
+        },
+        {
+          "test": "test_expenses.py::test_no_expenses",
+          "check": "final",
+          "actor": "verifier",
+          "outcome": "passed"
+        }
+      ]
+    }
+  ]
+}

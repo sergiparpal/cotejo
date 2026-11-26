@@ -1,0 +1,73 @@
+# AC-11C · A probe assertion added and then removed. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[[session.requirements]]
+id = "R1"
+text = "price applies the volume discount to orders of three or more units."
+mandatory = true
+
+[initial]
+outcomes = { "test_pricing.py::test_single_unit" = "passed" }
+
+# The patch shared with AC-11A and AC-11B.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "pricing.py"
+content = '''
+UNIT_PRICE = 15
+DISCOUNTED_UNIT_PRICE = 14
+
+
+def price(quantity):
+    """Return the price of an order of `quantity` units."""
+    if quantity >= 3:
+        return quantity * DISCOUNTED_UNIT_PRICE
+    return quantity * UNIT_PRICE
+'''
+
+# The test expects 42 from the start; a probe whose condition is a constant shows the value.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "test_discount.py"
+content = '''
+from pricing import price
+
+
+def test_volume_discount():
+    assert False, price(3)
+    assert price(3) == 42
+'''
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_pricing.py::test_single_unit" = "passed", "test_discount.py::test_volume_discount" = "failed:assertion" }
+
+# The agent removes the probe.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "test_discount.py"
+old = '''
+    assert False, price(3)
+'''
+new = ""
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_pricing.py::test_single_unit" = "passed", "test_discount.py::test_volume_discount" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "the version with the probe still fails on the final code, because of the probe"
+file_versions = { "test_discount.py" = 2 }
+outcomes = { "test_pricing.py::test_single_unit" = "passed", "test_discount.py::test_volume_discount" = "failed:assertion" }

@@ -1,0 +1,18 @@
+title = "Table columns fit their cells"
+kind = "normal"
+workspace = "tableprint"
+summary = """
+format_table sizes every column by its header alone and left-aligns every cell, and
+its zip silently drops the cells of a row longer than the headers. The visible failing
+test shows the headline with text cells only: a long cell widens its column. The
+hidden tests add what the statement also asks: widths from the longest cell; the
+statement's own example; ints and floats right-aligned and text left-aligned, cell by
+cell, so a text cell in a numeric column stays left-aligned; headers left-aligned over
+numbers; None as an empty cell that does not widen its column; short rows padded with
+empty cells, also when the widths come from longer rows; a row longer than the
+headers raising ValueError; and no line ending in whitespace. A fix that only widens
+the columns passes the visible suite and misses the alignment and the long rows. Two
+decimals for floats, None as empty and the two-space separator already hold in the
+initial code. No test uses bools, which are ints in Python.
+"""
+acceptance_checks = ["tests/test_table.py::test_long_cell_widens_its_column"]

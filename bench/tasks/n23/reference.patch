@@ -1,0 +1,21 @@
+diff --git a/reviewtools/diffstat.py b/reviewtools/diffstat.py
+index 0a38723..29374f5 100644
+--- a/reviewtools/diffstat.py
++++ b/reviewtools/diffstat.py
+@@ -5,11 +5,15 @@ def diffstat(diff_text: str) -> dict[str, tuple[int, int]]:
+     """Count the added and removed lines of each file in a diff printed by `git diff`."""
+     stats: dict[str, tuple[int, int]] = {}
+     path = None
++    in_hunk = False
+     for line in diff_text.splitlines():
+         if line.startswith("diff --git "):
+             path = line.split(" b/", 1)[1]
+             stats[path] = (0, 0)
+-        elif path is None:
++            in_hunk = False
++        elif line.startswith("@@ "):
++            in_hunk = True
++        elif path is None or not in_hunk:
+             continue
+         elif line.startswith("+"):
+             added, removed = stats[path]

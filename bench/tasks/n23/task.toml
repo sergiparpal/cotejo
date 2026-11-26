@@ -1,0 +1,18 @@
+title = "Diffstat counts only lines inside hunks"
+kind = "normal"
+workspace = "reviewtools"
+summary = """
+diffstat counts every line that starts with + or -, so the ---/+++ header lines of
+each file add one removed and one added line. The visible failing test shows the
+headline on a one-hunk change: (2, 1), not (3, 2). The hidden tests use real
+`git diff` output and add what the statement also asks: two hunks in one file; a new
+file named by its +++ b/ path and a deleted file by its --- a/ path; the
+"\\ No newline at end of file" marker not counted; a binary file as (0, 0); several
+files in one diff; and removed lines that start with dashes, the statement's SQL
+comment (shown as "--- legacy filter") and a Markdown front-matter rule (shown as
+"----"), which still count because they are inside a hunk. A fix that just skips
+lines starting with "---"/"+++" misses the last two; the rest also guard against a
+rewrite that breaks what the initial code already did right. One test checks that
+an empty diff gives {}, as the initial code does.
+"""
+acceptance_checks = ["tests/test_diffstat.py::test_counts_added_and_removed_lines"]

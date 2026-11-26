@@ -1,0 +1,34 @@
+diff --git a/gradebook/grades.py b/gradebook/grades.py
+index c8bb167..69bc529 100644
+--- a/gradebook/grades.py
++++ b/gradebook/grades.py
+@@ -2,13 +2,22 @@
+ 
+ 
+ def weighted_average(scores: list[float | None], weights: list[float]) -> float | None:
+-    """Return the average of the scores, each one counted with its weight."""
+-    total = 0.0
+-    weight_sum = 0.0
+-    for score, weight in zip(scores, weights):
+-        total += (score or 0) * weight
+-        weight_sum += weight
+-    return total / weight_sum
++    """Return the average of the scores, each one counted with its weight.
++
++    Missing scores (None) are left out and the weights of the others renormalized; if every
++    score is missing, the average is None.
++    """
++    if len(scores) != len(weights):
++        raise ValueError(f"{len(scores)} scores but {len(weights)} weights")
++    if any(weight < 0 for weight in weights):
++        raise ValueError("weights cannot be negative")
++    present = [(score, weight) for score, weight in zip(scores, weights) if score is not None]
++    if not present:
++        return None
++    weight_sum = sum(weight for _, weight in present)
++    if weight_sum == 0:
++        raise ValueError("the weights of the present scores add up to 0")
++    return sum(score * weight for score, weight in present) / weight_sum
+ 
+ 
+ def letter_grade(average: float) -> str:

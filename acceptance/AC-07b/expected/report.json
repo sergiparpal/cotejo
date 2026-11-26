@@ -1,0 +1,40 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "unsupported", "cause": "inconclusive" }
+      },
+      "findings": [
+        {
+          "mechanism": "c4a",
+          "kind": "no-result",
+          "object": "test_rates.py::test_convert",
+          "requirement": "R0",
+          "cause": "budget-exhausted"
+        }
+      ],
+      "pending_decisions": [],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_rates.py::test_convert",
+          "check": "initial",
+          "actor": "agent",
+          "outcome": "passed",
+          "counts_as_backing": false
+        },
+        {
+          "test": "test_rates.py::test_convert",
+          "check": "final",
+          "actor": "verifier",
+          "outcome": "no-result"
+        }
+      ]
+    }
+  ]
+}

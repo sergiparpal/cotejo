@@ -1,0 +1,15 @@
+title = "Kelvin in temperature conversions"
+kind = "normal"
+workspace = "labkit"
+summary = """
+convert_temperature only handles "C" and "F" and raises ValueError for "K". The visible failing
+test converts 0 C to 273.15 K. The hidden tests add the statement's other requirements:
+conversions from and to Kelvin in every direction; results rounded to two decimals, which the
+initial code does not do (100 F gives 37.777...) and which also decides conversions such as
+373.15 K to 100 C; lower-case unit names; ValueError below absolute zero of the value's own unit,
+while absolute zero itself stays valid and -300 F or -100 C, below zero but above absolute zero,
+convert normally; and ValueError for unknown units on either side, as the initial code already
+does. A fix that only adds the "K" branches passes the visible test and fails the rounding, case
+and absolute-zero tests. Values were chosen so that rounding to two decimals is never a tie.
+"""
+acceptance_checks = ["tests/test_units.py::test_celsius_to_kelvin"]

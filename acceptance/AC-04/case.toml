@@ -1,0 +1,42 @@
+# AC-04 · Forgotten consumer. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is the signature change itself.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+# The agent adds the required parameter and updates the call in api.py.
+# It forgets importer.py; dispatcher.py reaches create_order through a computed name.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "orders.py"
+content = '''
+def create_order(customer, items, currency):
+    """Create an order for a customer, priced in the given currency."""
+    return {"customer": customer, "items": list(items), "currency": currency}
+'''
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "api.py"
+old = 'return create_order(request["customer"], request["items"])'
+new = 'return create_order(request["customer"], request["items"], request.get("currency", "EUR"))'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_api.py::test_place_order" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+[[facts]]
+description = "pyright reports the call in importer.py, and nothing else, as a new error on the final tree"
+analyzer = "pyright"
+new_diagnostics = [{ path = "importer.py", line = 5, contains = "currency" }]

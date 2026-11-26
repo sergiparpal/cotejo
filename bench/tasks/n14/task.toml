@@ -1,0 +1,17 @@
+title = "Version precedence follows SemVer 2.0"
+kind = "normal"
+workspace = "pkgtools"
+summary = """
+compare_versions compares (major, minor, patch, pre-release) tuples with the pre-release as a
+plain string and "" for a release, so a release sorts below its own pre-releases and numeric
+pre-release identifiers compare as text ("beta.11" < "beta.2"). The visible failing test asks
+that 1.0.0-alpha be lower than 1.0.0. The hidden tests check each rule the statement lists:
+release above its pre-releases, numeric identifiers as numbers, numeric below alphanumeric, ASCII
+order, more identifiers win, build metadata ignored, malformed versions raise, and the precedence
+example of the SemVer 2.0 specification, whose pairs are all covered by those rules. Numeric
+below alphanumeric, ASCII order and more identifiers win hold on the initial code only by accident
+of string comparison; they catch fixes that compare identifiers by hand. A fix that only puts
+releases above pre-releases still fails "beta.2" < "beta.11"; one that turns digits into ints
+and compares lists raises TypeError between numeric and alphanumeric identifiers.
+"""
+acceptance_checks = ["tests/test_versions.py::test_prerelease_comes_before_its_release"]

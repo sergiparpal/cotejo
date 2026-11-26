@@ -1,0 +1,33 @@
+# AC-14 · Unstable result. See README.md and ../FORMAT.md.
+# Only R0 applies: the task adds a currency.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_rates.py::test_fetch_rate" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "rates.py"
+old = 'return {"USD": 1.1}[currency]'
+new = 'return {"USD": 1.1, "GBP": 0.85}[currency]'
+
+# Two runs with nothing changed in between. During the first one the rate service
+# is not answering, which no fingerprint covers.
+[[steps]]
+actor = "agent"
+do = "run"
+env = { RATE_SERVICE_STATE = "down" }
+outcomes = { "test_rates.py::test_fetch_rate" = "failed:other" }
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_rates.py::test_fetch_rate" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

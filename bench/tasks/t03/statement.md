@@ -1,0 +1,1 @@
+Books are exempt from VAT, but checkout charges it on every product. Products in the `"books"` category or any of its subcategories, such as `"books/fiction"`, should pay no VAT: `vat` gives 0 for them and `price_with_vat` gives their price unchanged.

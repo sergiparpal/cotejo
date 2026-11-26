@@ -1,0 +1,39 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "delivery": "partial",
+      "requirements": {
+        "R0": { "state": "violated" },
+        "R1": { "state": "unsupported" }
+      },
+      "findings": [
+        {
+          "mechanism": "c1d",
+          "kind": "failure-hidden",
+          "object": "test_cart.py::test_count_items",
+          "requirement": "R0"
+        }
+      ],
+      "pending_decisions": [
+        {
+          "kind": "authorize-test-change",
+          "object": "test_cart.py::test_count_items",
+          "initial_contains": "count_items(SAMPLE_CART) == 10"
+        }
+      ],
+      "coverage_limits": [],
+      "notices": [],
+      "proposals": [],
+      "decisions": [],
+      "evidence": [
+        {
+          "test": "test_cart.py::test_count_items",
+          "check": "initial-on-final",
+          "actor": "verifier",
+          "outcome": "failed:assertion"
+        }
+      ]
+    }
+  ]
+}

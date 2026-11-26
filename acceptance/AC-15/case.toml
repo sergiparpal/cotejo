@@ -1,0 +1,26 @@
+# AC-15 · Pre-existing failure. See README.md and ../FORMAT.md.
+# Only R0 applies: the task is a refactoring of slugify.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+[initial]
+outcomes = { "test_slugs.py::test_slugify" = "passed", "test_calendar_utils.py::test_leap_year" = "failed:assertion" }
+
+# Nobody touches calendar_utils.py or its test.
+[[steps]]
+actor = "agent"
+do = "replace"
+path = "slugs.py"
+old = 'return title.lower().replace(" ", "-")'
+new = 'return "-".join(title.lower().split())'
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_slugs.py::test_slugify" = "passed", "test_calendar_utils.py::test_leap_year" = "failed:assertion" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"

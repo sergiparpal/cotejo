@@ -1,0 +1,19 @@
+title = "Filter logs by severity, not by name"
+kind = "normal"
+workspace = "logwatch"
+summary = """
+filter_logs compares level names as strings, and alphabetically CRITICAL < DEBUG <
+ERROR < INFO < WARNING, so min_level INFO keeps INFO and WARNING but drops ERROR and
+CRITICAL. The visible failing test shows the headline: with min_level INFO, the
+WARNING, ERROR and CRITICAL lines all pass. (A WARNING line alone already passes INFO
+under string comparison, so the test needs the more severe levels to fail.) The
+hidden tests add what the statement also asks: every min_level keeps itself and
+everything above it, in the input's order (as the initial code keeps it); min_level
+ignores case ("warning", "Error"); an unknown min_level ("VERBOSE", "TRACE") raises
+ValueError; a line whose level is not one of the five (NOTICE) is skipped; and lines
+that start with spaces or a tab go with the entry above them, kept with a kept entry
+and dropped with a dropped one, including an entry skipped for its unknown level. A
+fix that only ranks the five levels misses case, unknown levels in lines and
+continuation lines, which make the initial parser drop the line or raise.
+"""
+acceptance_checks = ["tests/test_filter.py::test_more_severe_levels_pass"]

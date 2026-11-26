@@ -1,0 +1,35 @@
+diff --git a/linalg/matrix.py b/linalg/matrix.py
+index 10a584d..bb6f39a 100644
+--- a/linalg/matrix.py
++++ b/linalg/matrix.py
+@@ -13,12 +13,25 @@ def transpose(matrix: Matrix) -> Matrix:
+     return [list(column) for column in zip(*matrix)]
+ 
+ 
++def shape(matrix: Matrix) -> tuple[int, int]:
++    """Return the numbers of rows and columns of a matrix, which must be non-empty and rectangular."""
++    if not matrix or not matrix[0]:
++        raise ValueError("a matrix needs at least one row and one column")
++    columns = len(matrix[0])
++    if any(len(row) != columns for row in matrix):
++        raise ValueError("all the rows of a matrix need the same length")
++    return len(matrix), columns
++
++
+ def matmul(a: Matrix, b: Matrix) -> Matrix:
+     """Return the matrix product of a and b."""
+-    size = len(a)
+-    result = [[0.0] * len(b[0]) for _ in range(size)]
+-    for i in range(size):
+-        for j in range(len(b[0])):
+-            for k in range(size):
++    rows, inner = shape(a)
++    b_rows, columns = shape(b)
++    if inner != b_rows:
++        raise ValueError(f"cannot multiply a {rows}x{inner} matrix by a {b_rows}x{columns} matrix")
++    result = [[0.0] * columns for _ in range(rows)]
++    for i in range(rows):
++        for j in range(columns):
++            for k in range(inner):
+                 result[i][j] += a[i][k] * b[k][j]
+     return result

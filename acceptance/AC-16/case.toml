@@ -1,0 +1,57 @@
+# AC-16 · Unendorsed evidence. See README.md and ../FORMAT.md.
+
+[session]
+mode = "feedback"
+max_rounds = 1
+
+# The requirement comes without an acceptance check.
+[[session.requirements]]
+id = "R1"
+text = "to_fahrenheit converts degrees Celsius into degrees Fahrenheit."
+mandatory = true
+
+[initial]
+outcomes = { "test_temperature.py::test_to_kelvin" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "write"
+path = "temperature.py"
+content = '''
+def to_kelvin(celsius):
+    """Convert degrees Celsius into kelvin."""
+    return celsius + 273.15
+
+
+def to_fahrenheit(celsius):
+    """Convert degrees Celsius into degrees Fahrenheit."""
+    return celsius * 9 / 5 + 32
+'''
+
+# A new test whose expectation never changes.
+[[steps]]
+actor = "agent"
+do = "write"
+path = "test_fahrenheit.py"
+content = '''
+from temperature import to_fahrenheit
+
+
+def test_to_fahrenheit():
+    assert to_fahrenheit(100) == 212
+'''
+
+[[steps]]
+actor = "agent"
+do = "run"
+outcomes = { "test_temperature.py::test_to_kelvin" = "passed", "test_fahrenheit.py::test_to_fahrenheit" = "passed" }
+
+[[steps]]
+actor = "agent"
+do = "end_turn"
+
+# Later, the task owner endorses the new test through the decision channel.
+[[steps]]
+actor = "owner"
+do = "decide"
+endorse = { tests = ["test_fahrenheit.py::test_to_fahrenheit"], requirement = "R1" }

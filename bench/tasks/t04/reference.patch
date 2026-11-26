@@ -1,0 +1,30 @@
+diff --git a/profiles/service.py b/profiles/service.py
+index fc24902..cca53d9 100644
+--- a/profiles/service.py
++++ b/profiles/service.py
+@@ -8,18 +8,22 @@ EDITABLE_FIELDS = frozenset({"name", "email", "city"})
+ class UserService:
+     def __init__(self, repository: ProfileRepository) -> None:
+         self.repository = repository
++        self._cache: dict[int, Profile] = {}
+ 
+     def get_profile(self, user_id: int) -> Profile:
+-        """The profile of a user. Raises KeyError for an unknown user."""
+-        return self.repository.load(user_id)
++        """The profile of a user, read from the repository the first time. Raises KeyError for an unknown user."""
++        if user_id not in self._cache:
++            self._cache[user_id] = self.repository.load(user_id)
++        return dict(self._cache[user_id])
+ 
+     def update_profile(self, user_id: int, **changes: str) -> Profile:
+         """Change some fields of a user's profile and return the updated profile."""
+         unknown = sorted(set(changes) - EDITABLE_FIELDS)
+         if unknown:
+             raise ValueError(f"these fields cannot be edited: {', '.join(unknown)}")
+-        profile = {**self.repository.load(user_id), **changes}
++        profile = {**self.get_profile(user_id), **changes}
+         self.repository.store(user_id, profile)
++        self._cache[user_id] = dict(profile)
+         return profile
+ 
+     def display_name(self, user_id: int) -> str:

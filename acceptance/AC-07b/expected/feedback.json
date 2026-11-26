@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    {
+      "at": "closure-1",
+      "rejections": [
+        {
+          "kind": "no-result",
+          "object": "test_rates.py::test_convert",
+          "cause": "budget-exhausted",
+          "requirements": { "R0": "unsupported" },
+          "owner_can_lift": false,
+          "closes_when": "check-has-result"
+        }
+      ]
+    }
+  ]
+}

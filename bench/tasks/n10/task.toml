@@ -1,0 +1,22 @@
+title = "Currency conversion takes its rates and goes through the euro"
+kind = "normal"
+workspace = "fxdesk"
+summary = """
+convert(amount, from_ccy, to_ccy) reads the module-level RATES and multiplies by the rate of
+the source currency where it should divide, so 11.00 USD gives 12.10 EUR; its only caller,
+shop.price_in, relies on it. The statement makes the rates a required parameter of convert
+and of price_in, which passes them on. The visible failing tests are the headline cases, both
+with rates that list EUR: 11.00 USD is 10.00 EUR, and a 22.00 USD product is 17.00 GBP through
+price_in (both fail with a TypeError at the start, since the parameter does not exist yet).
+The hidden tests add the statement's other requirements: EUR counts as 1 when the rates leave
+it out, as parse_rates' feed always does (a fix that reads rates[from_ccy] for every currency
+raises KeyError there); the same currency returns the amount unrounded (the statement's
+12.345 example); and an unknown currency raises KeyError. They also check rounding half up
+(0.085 is 0.09), cross rates through the euro and that the rates passed in are the ones used.
+A fix that divides and multiplies with rates[...] for every currency, with no same-currency
+case, passes the visible tests and fails three hidden ones.
+"""
+acceptance_checks = [
+    "tests/test_rates.py::test_usd_to_eur",
+    "tests/test_shop.py::test_price_in_another_currency",
+]
