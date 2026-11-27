@@ -1,6 +1,12 @@
 # Cotejo
 
 > This repository is a public snapshot of commit 7d2febe of a private repository, without its history. It was first taken on 27 November 2026 at commit 8e1fb9f and brought up to date on 28 November 2026. The commits and tags that the documents cite, such as `cdeeead` or `acceptance-v2`, belong to that history. The runs of step 0 are attached to the release `step-0-runs-2026-11-26`, and those of the diagnostic with a weaker model to the release `diagnostic-haiku-runs-2026-11-27`. Neither copy holds the identifiers of the account and of the machine, and each release's `REDACTION.md` lists what was replaced. Where a document points to a release of the private repository, the release of the same name here holds the public copy.
+>
+> The tags are not here, so `git diff acceptance-v2 -- acceptance/`, the check that docs/mvp-session-2.md and docs/bench-session-3.md give, fails. Git names every tree and file by its content, so comparing hashes checks the same thing. Each command below prints the hash of a path in the current commit, and that hash equals the one the tag holds only if the content is identical:
+>
+> - `git rev-parse HEAD:acceptance` should print `9d9fbfe4cc3ba38ad7606895030b4adbd343fcc2`, the acceptance cases of `acceptance-v2`;
+> - `git rev-parse HEAD:bench/tasks` should print `2348d23f31627b5d2921b62d52d516e6537f03da`, the bench tasks of `bench-tasks-v1`;
+> - `git rev-parse HEAD:bench/bench.toml` should print `0d57607f1f6bbb2c2b4772dc11312eb3b5702c43`, the bench parameters of `bench-tasks-v1`.
 
 Cotejo is a harness that checks, when a coding agent ends its turn, what can be considered verified in the version it delivers, without modifying or retraining the LLM. It records the agent's test runs, compares the initial tree with the final one and applies deterministic checks whose authority is separate from the agent. It returns to the agent only what it rejects, each rejection with the condition that closes it. Everything else goes to a report for the task owner.
 
