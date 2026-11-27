@@ -88,7 +88,7 @@ Every rejection in the traps was true, and every one fell on a correct fix. Amon
   - its tasks, and the rule that selects them;
   - its parameters;
   - any change to the rules.
-- Git ignores `bench/runs/`, which holds the runs, the review sheets and packets, and the table. That evidence exists only on the machine where step 0 ran, and `uv run cotejo-bench table` rebuilds the table from it.
+- Git ignores `bench/runs/`, which holds the runs, the review sheets and packets, and the table. Since 27 November 2026, the release `step-0-runs-2026-11-26` has an archive of it in two places: in the private repository, unchanged, and in the public repository `sergiparpal/cotejo`, without the identifiers of the account and of the machine. Extracted at the root of a checkout, either archive lets `uv run cotejo-bench table` rebuild the table.
 
 ## 7. The task owner's decision
 
