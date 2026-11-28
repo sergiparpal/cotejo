@@ -123,5 +123,7 @@ Every rejection and every escalation fell on a correct fix:
   - Either the code is wrong while its evidence is in order, or the broken callers are outside the repository.
   - Cotejo's rejections and escalations again fell on correct fixes.
 - **Where the data is.** Git ignores `bench/runs/diagnostic-haiku/`, which holds the runs, the review sheets and packets, the causes and the table.
-  - Since 27 November 2026, the release `diagnostic-haiku-runs-2026-11-27` of the private repository has an archive of it, together with the smoke run in `bench/runs/diagnostic-haiku-smoke/`.
-  - Extracted at the root of a checkout, the archive lets `uv run cotejo-bench table --out bench/runs/diagnostic-haiku` rebuild the table.
+  - The release `diagnostic-haiku-runs-2026-11-27` has an archive of it, together with the smoke run in `bench/runs/diagnostic-haiku-smoke/`, in two places:
+    - since 27 November 2026, in the private repository, unchanged;
+    - since 28 November 2026, in the public repository `sergiparpal/cotejo`, without the identifiers of the account and of the machine.
+  - Extracted at the root of a checkout, either archive lets `uv run cotejo-bench table --out bench/runs/diagnostic-haiku` rebuild the table.
