@@ -167,4 +167,4 @@ R007, in packet C045 of repository E, is an adjusted expectation (c1d).
   - the review page and the sheet;
   - the table and a record of each step.
 
-  It is not published, and this document gives only aggregates (§9).
+  It is not published, and this document gives only aggregates (§9). Since 29 November 2026, the release `estimate-real-sessions-2026-11-29` of the private repository has an archive of it, encrypted with a passphrase that only the task owner keeps.
