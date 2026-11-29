@@ -8,14 +8,16 @@ dependencies = []
 [project.scripts]
 cotejo = "cotejo.cli:main"
 cotejo-bench = "cotejo_bench.cli:main"
+cotejo-estimate = "cotejo_estimate.cli:main"
 
 [build-system]
 requires = ["uv_build>=0.11,<0.12"]
 build-backend = "uv_build"
 
-# Cotejo itself, and the measurement bench of SPEC.md §9.3, which uses it.
+# Cotejo itself; the measurement bench of SPEC.md §9.3, which uses it; and the estimate from earlier
+# real sessions of docs/estimate-real-sessions.md.
 [tool.uv.build-backend]
-module-name = ["cotejo", "cotejo_bench"]
+module-name = ["cotejo", "cotejo_bench", "cotejo_estimate"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
