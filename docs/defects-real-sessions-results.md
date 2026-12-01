@@ -161,4 +161,4 @@ Claude's reading of these descriptions, which decides nothing:
   - the review page and the sheet;
   - the table and a record of each step.
 
-  It is not published. This document gives aggregates and the one-line descriptions that §9 allows.
+  It is not published. This document gives aggregates and the one-line descriptions that §9 allows. Since 30 November 2026, the release `defects-real-sessions-2026-11-30` of the private repository has an archive of it, encrypted with a passphrase that only the task owner keeps.
