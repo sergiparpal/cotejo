@@ -111,9 +111,10 @@ and test runs, the turns that followed, and the repository's later history. Many
 asked for something new, or the problem lay elsewhere.
 
 Decide whether the packet holds an escaped defect. If it does, say whether it is beyond the baseline,
-whether card c6a would have caught it and with which observation, and which cards of CATALOG.md would have
-caught it. Apply these definitions. The first part is quoted from §4 of docs/defects-real-sessions.md,
-which this study keeps, and the second from §5 of docs/observed-outcome-later-sessions.md:
+whether a request-blind run would have shown it, whether card c6a would have caught it and with which
+observation, and which cards of CATALOG.md would have caught it. Apply these definitions. The first part is
+quoted from §4 of docs/defects-real-sessions.md, which this study keeps, and the second from §5 of
+docs/observed-outcome-later-sessions.md:
 
 """
 
@@ -162,6 +163,15 @@ SECOND_INSTRUCTIONS = """
   the baseline shows it, whether or not the agent ran the suite: the runs of the turns that followed often
   tell. Then say which stronger baseline would have shown it: initial tests kept read-only, a static
   analyzer such as a type checker, both, or neither.
+- **A request-blind run.** Say in `request_blind` whether a request-blind run, as §5 defines it, would have
+  shown the defect at the end of the delivery turn: `yes`, `no` or `unclear`. Answer it whether or not you
+  name c6a, and judge it without running anything. Such a run exercises the entry points that the delivered
+  version declares or documents, such as the commands, scripts, servers or pages that its README, its
+  configuration or its documents name, each as they document it. It reads neither the person's messages nor
+  the agent's. Answer `yes` only when one of those entry points, exercised that way, would have failed
+  because of the defect: with an exception trace, a non-zero exit status, an error page or answer, or a run
+  that never ends. A wrong result without such a failure is `no`, since only a reading of the request tells
+  it apart. Answer `unclear` when you cannot tell, and say why in the reason.
 - **Card c6a.** For each packet that holds an escaped defect, or might, judge c6a by the three conditions
   as §5 reads them for it:
   - its failure covered: an outcome observed from outside the code differs from what the person asked for;
@@ -224,6 +234,7 @@ Write one file, `classification.json`, next to `packet.md`, with exactly this sh
   "declared": "yes | no | n/a",
   "beyond_baseline": "yes | no | unclear | n/a",
   "stronger_baseline": "read-only initial tests | static analyzer | both | neither | unclear | n/a",
+  "request_blind": "yes | no | unclear | n/a",
   "observation_kind": "command | page | api | document | external state | none | n/a",
   "observation": "the observation c6a would have made, or why none follows; empty when escaped_defect is no",
   "cards": [
@@ -233,9 +244,9 @@ Write one file, `classification.json`, next to `packet.md`, with exactly this sh
 }
 ```
 
-When `escaped_defect` is `no`, use `n/a` in `declared`, in both baseline answers and in `observation_kind`,
-an empty description and observation, and an empty list of cards. Otherwise answer all of them without
-`n/a`. `cards` holds c6a and the cards of the catalog together, or nothing. Write nothing else in the
+When `escaped_defect` is `no`, use `n/a` in `declared`, in both baseline answers, in `request_blind` and in
+`observation_kind`, an empty description and observation, and an empty list of cards. Otherwise answer all
+of them without `n/a`. `cards` holds c6a and the cards of the catalog together, or nothing. Write nothing else in the
 packet's folder.
 """
 

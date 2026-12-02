@@ -125,15 +125,16 @@ def label_all(out: Path, choose: dict[str, str] | None = None, default: str = "r
 
 
 def classify(packet: str, defect: str = "yes", beyond: str = "yes", named: list[str] | None = None,
-             same_as: str = "", kind: str = "command") -> dict[str, Any]:
+             same_as: str = "", kind: str = "command", blind: str = "no") -> dict[str, Any]:
     if defect == "no":
         return {"packet": packet, "escaped_defect": "no", "same_as": "", "description": "", "declared": "n/a",
-                "beyond_baseline": "n/a", "stronger_baseline": "n/a", "observation_kind": "n/a", "observation": "",
-                "cards": [], "reason": "a new request"}
+                "beyond_baseline": "n/a", "stronger_baseline": "n/a", "request_blind": "n/a",
+                "observation_kind": "n/a", "observation": "", "cards": [], "reason": "a new request"}
     known = cards.load()
     return {"packet": packet, "escaped_defect": defect, "same_as": same_as,
             "description": "a total was wrong and the tests passed", "declared": "no", "beyond_baseline": beyond,
-            "stronger_baseline": "neither" if beyond == "yes" else "unclear", "observation_kind": kind,
+            "stronger_baseline": "neither" if beyond == "yes" else "unclear", "request_blind": blind,
+            "observation_kind": kind,
             "observation": "run the total command on the example of the request" if kind != "none" else
                            "the request names nothing observable",
             "cards": [{"id": card, "class": known[card].cls, "activation": "at closure", "evidence": "the request"}
@@ -349,6 +350,11 @@ def test_both_prompts_quote_the_definitions_and_not_the_rules() -> None:
     assert str(cards.DOCUMENT.parent) in second and "DOCS_PATH" not in second
     assert "with the files that Git ignores as the session left\n    them" in second
     assert str(cards.catalog.CATALOG) in second and "CATALOG_PATH" not in second
+    for text in (first, second):  # §5 defines the request-blind run since the second amendment
+        assert "**A request-blind run.**" in text and "**A request-blind run would have shown it**" in text
+    assert '"request_blind": "yes | no | unclear | n/a"' in second and "request_blind" not in first
+    assert "- **A request-blind run.** Say in `request_blind`" in second
+    assert "in `request_blind` and in\n`observation_kind`" in second
 
 
 # Packets
@@ -430,6 +436,35 @@ def test_classifications_need_c6a_observation() -> None:
     assert order.check_classification(meta, old, known)[0].startswith("its keys are")
 
 
+def test_classifications_need_the_request_blind_answer() -> None:
+    meta = {"packet": "P001", "other_packets": []}
+    known = cards.load()
+    for blind in ("yes", "no", "unclear"):
+        assert order.check_classification(meta, classify("P001", named=[C6A], blind=blind), known) == []
+    for blind in ("maybe", "n/a"):
+        assert order.check_classification(meta, classify("P001", blind=blind), known) == [
+            f"request_blind {blind!r} is not yes, no or unclear"]
+    quiet = classify("P001", defect="no")
+    quiet["request_blind"] = "no"
+    assert order.check_classification(meta, quiet, known) == [
+        "it holds no escaped defect, but answers the request-blind run"]
+    before = classify("P001")  # a classification written with the tools of outcome-tools-v1
+    del before["request_blind"]
+    assert order.check_classification(meta, before, known)[0].startswith("its keys are")
+
+
+def test_a_group_is_request_blind_if_any_of_its_packets_is() -> None:
+    metas = [{"packet": f"P00{number}", "turn": number, "item": f"I000{number}", "session": "a"}
+             for number in range(1, 7)]
+    classes = {"P001": classify("P001", blind="no"), "P002": classify("P002", blind="yes", same_as="P001"),
+               "P003": classify("P003", blind="no"), "P004": classify("P004", blind="unclear", same_as="P003"),
+               "P005": classify("P005", blind="no"), "P006": classify("P006", defect="no")}
+    found = {group["packet"]: group for group in order.groups(metas, classes)}
+    assert {packet: group["request_blind"] for packet, group in found.items()} == {
+        "P001": "yes", "P003": "unclear", "P005": "no", "P006": "n/a"}
+    assert found["P001"]["packets"] == ["P001", "P002"] and found["P003"]["packets"] == ["P003", "P004"]
+
+
 def test_the_order_leads_with_c6a_then_cards_then_draws(tmp_path: Path) -> None:
     out, chosen = pipeline(tmp_path, turns=26, quiet=NO_PROBLEM_DRAW + 4)
     ids = [meta["packet"] for meta in chosen]
@@ -500,7 +535,8 @@ def test_ten_confirmed_defects_of_c6a_are_favorable(tmp_path: Path) -> None:
     result = table.write(out, letters_file(tmp_path))
     assert result["outcome"] == "favorable" and result["q"] == {C6A: 10} and result["minutes"] == 25.0
     assert result["c6a"] == {"candidates": 12, "q": 10, "unchecked": 2, "q_undeclared": 10, "rows_answered": 10,
-                             "kinds": {"command": 10}}
+                             "kinds": {"command": 10}, "request_blind": {"no": 10}}
+    assert result["request_blind_of_escaped"] == {"no": 12}
     assert (out / "results" / "table.md").read_text(encoding="utf-8").startswith("# Card c6a on later real sessions")
 
 
@@ -524,6 +560,49 @@ def test_same_defects_count_once_and_an_open_c6a_is_inconclusive(tmp_path: Path)
     result = table.compute(out, table.read_letters(letters_file(tmp_path)))
     assert result["q"] == {C6A: 9} and result["open"] == {C6A: 2} and result["outcome"] == "inconclusive"
     assert result["c6a"]["kinds"] == {"command": 9}
+
+
+def test_the_table_reports_the_request_blind_run(tmp_path: Path) -> None:
+    out, chosen = pipeline(tmp_path, turns=13)
+    blinds = ["yes"] * 4 + ["unclear"] + ["no"] * 7
+    write_classifications(out, {meta["packet"]: classify(meta["packet"], named=[C6A], blind=blind)
+                                for meta, blind in zip(chosen, blinds)})
+    assert cli.main(["order", str(out)]) == 0
+    rows = json.loads((out / "review" / "order.json").read_text(encoding="utf-8"))
+    blind_of = {group["packet"]: group["request_blind"]
+                for group in json.loads((out / "review" / "groups.json").read_text(encoding="utf-8"))}
+    answers = {row["review_id"]: {"defect": "yes", "beyond": "yes", "cards": C6A} for row in rows[:10]}
+    joined = next(index for index in range(9) if blind_of[rows[index]["packet"]] != blind_of[rows[9]["packet"]])
+    answers[rows[9]["review_id"]]["same_as"] = rows[joined]["review_id"]  # the task owner joins two answers
+    assert [row["part"] for row in rows] == ["c6a"] * 12  # every item went on, so no item is drawn
+    fill(out, answers)
+    result = table.write(out, letters_file(tmp_path))
+    expected: Counter[str] = Counter()
+    for index in range(9):
+        given = {blind_of[rows[index]["packet"]]} | ({blind_of[rows[9]["packet"]]} if index == joined else set())
+        expected[next(value for value in ("yes", "unclear", "no") if value in given)] += 1
+    assert result["c6a"]["q"] == 9 and result["c6a"]["request_blind"] == dict(sorted(expected.items()))
+    assert sum(result["c6a"]["request_blind"].values()) == result["c6a"]["q"]
+    assert result["request_blind_of_escaped"] == {"no": 7, "unclear": 1, "yes": 4}
+    assert {entry["request_blind"] for entry in result["descriptions"]} == {"yes", "unclear", "no"}
+    text = (out / "results" / "table.md").read_text(encoding="utf-8")
+    assert "Whether a request-blind run would also have shown each defect that c6a catches" in text
+    assert "- A request-blind run would have shown, of the escaped defects, from the classification: no 7, " \
+           "unclear 1, yes 4" in text
+    assert "; request-blind run: unclear)" in text
+
+
+def test_a_catch_found_only_in_a_drawn_item_is_not_classified(tmp_path: Path) -> None:
+    out, rows = pipeline(tmp_path, turns=2, quiet=3)
+    write_classifications(out, {meta["packet"]: classify(meta["packet"], named=[C6A], blind="yes") for meta in rows})
+    assert cli.main(["order", str(out)]) == 0
+    order_rows = json.loads((out / "review" / "order.json").read_text(encoding="utf-8"))
+    first = next(row["review_id"] for row in order_rows if row["part"] == "c6a")
+    drawn = next(row["review_id"] for row in order_rows if row["part"] == "no-problem")
+    fill(out, {first: {"defect": "yes", "beyond": "yes", "cards": C6A},
+               drawn: {"defect": "yes", "beyond": "yes", "cards": C6A, "observable": "yes"}})
+    result = table.compute(out, table.read_letters(letters_file(tmp_path)))
+    assert result["c6a"]["q"] == 2 and result["c6a"]["request_blind"] == {"not classified": 1, "yes": 1}
 
 
 def test_the_sheet_is_read_strictly(tmp_path: Path) -> None:

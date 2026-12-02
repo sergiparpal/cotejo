@@ -1,6 +1,6 @@
 # The tools of the study of card c6a on later real sessions
 
-**Status: built on 2 December 2026, on the task owner's word, after docs/observed-outcome-later-sessions.md was adopted and pushed (91b2719), and changed the same day to follow its amendment (6d0b017). Not yet frozen.** Before the tools read the corpus, the tag that freezes them is put on the task owner's word (§6, step 5, of that document). This report maps what was built to the document, says how to run it, records the implementation decisions and says how the tools were checked.
+**Status: built on 2 December 2026, on the task owner's word, after docs/observed-outcome-later-sessions.md was adopted and pushed (91b2719), changed the same day to follow its amendment (6d0b017), and frozen with the tag `outcome-tools-v1` (cdafcf7). Changed again the same day to follow the second amendment (f85ecd9): the second classification answers whether a request-blind run would have shown each defect, and each run records the model of its subagents (decisions 18 and 19). Not yet frozen again.** Before the tools read the corpus, the tag `outcome-tools-v2` freezes them, on the task owner's word (§6, step 5, of that document). This report maps what was built to the document, says how to run it, records the implementation decisions and says how the tools were checked.
 
 ## 1. What was built
 
@@ -79,6 +79,12 @@ uv run cotejo-outcome review private/observed-outcome/run
 uv run cotejo-outcome table private/observed-outcome/run private/observed-outcome/copy/sessions.tsv
 ```
 
+**The classifiers' model.** The document asks that both classifications run on the model that tried the tools, where the host still offers it (§6, after step 7). Each classification therefore follows three steps:
+
+1. **Before it starts,** the coordinating session tells the task owner which model its subagents will run on. A subagent runs on the coordinating session's model unless the host's settings or the launch name another one. If that model is not `claude-opus-5-5`, the task owner decides whether to go on.
+2. **Once the first subagent has written its first message,** the coordinating session reads the model from that subagent's transcript. If it is not the one it stated, it stops the classification and tells the task owner.
+3. **The run's record** names the model of every subagent under the key `models`. It reads them from the `message.model` field of the assistant messages in their transcripts, which the host keeps in the coordinating session's `subagents/` folder.
+
 ## 3. Implementation decisions
 
 1. **A new package; the earlier code unchanged.** `cotejo_outcome` imports what it reuses from `cotejo_estimate` and `cotejo_defects`, and it writes anew only what the document changes. The main branch therefore still reproduces both earlier studies. A test checks that `src/cotejo_estimate` and `src/cotejo_defects` have no diff from their tags.
@@ -133,12 +139,23 @@ uv run cotejo-outcome table private/observed-outcome/run private/observed-outcom
     - the ban on reading the earlier records names Cotejo's own `docs/` folder, so that a repository under examination keeps its own documents readable;
     - a follow-up that gives the permission the agent said it was waiting for, to take a step such as a commit or a push, is no problem, while one that asks for a step the agent left undone without saying so is at least unclear;
     - a request to run a command or a step asks for what the command shows or writes, so its observable label is yes.
+18. **The request-blind answer,** as the second amendment asks (§5 and §6, step 4, of the document).
+    - The second prompt asks it after the baseline, and `classification.json` has a twelfth key, `request_blind`: yes, no or unclear, and `n/a` exactly when the packet holds no escaped defect. The check refuses any other answer. It also refuses a classification written for `outcome-tools-v1`, which lacks the key.
+    - The prompt asks for a judgment, not a run. Only a failure counts for it: an exception trace, a non-zero exit status, an error page or answer, or a run that never ends. A wrong result that runs without one is `no`, because only a reading of the request tells it apart.
+    - A group of packets with the same defect answers yes if any of them does, then unclear, then no. The record then never credits c6a with a catch that one of the group's packets gives to the request-blind run.
+    - The table reports two figures from the classification:
+      - the answers of the escaped defects;
+      - the answers of c6a's confirmed catches. Each catch is counted once, as Q counts it, with the most open answer of its rows. A catch whose rows hold no packet, as a drawn item has none, is "not classified", so these answers add up to c6a's Q.
+    - Each escaped defect's line in the table also gives its answer.
+    - The order, the review page and the sheet do not change, since the task owner does not check the answer (§11, choice 10, of the document).
+    - Both prompts quote §5, so both quote the new definitions. The first prompt changes only in that quote.
+19. **The classifiers' model.** The four trial subagents of §4 ran on `claude-opus-5-5`. Every assistant message in their transcripts, in the trial session's `subagents/` folder, names that model. The tools do not launch the subagents, so they neither read nor check the model. §2 says how each classification states it, checks it and records it.
 
 ## 4. How it was checked
 
 No transcript of the corpus was read. The tools were developed on synthetic transcripts and on Cotejo's own sessions.
 
-- **Tests.** `tests/test_outcome.py` has 22 tests on synthetic data, on the catalog and on the adopted document. They cover:
+- **Tests.** `tests/test_outcome.py` has 26 tests on synthetic data, on the catalog and on the adopted document. They cover:
   - that the earlier studies' code has no diff from its tags;
   - the 61 cards, c6a's class, and a document whose Class line for c6a is wrong;
   - the count, which reads names, and its two ways of closing; the repositories file;
@@ -148,11 +165,12 @@ No transcript of the corpus was read. The tools were developed on synthetic tran
   - both prompts, which quote the definitions and not the rules;
   - the agent's message that an opening message answers, in the items, and the pairs of messages in the packets, with their caps;
   - the groups, the order and its four parts, and the order rebuilt the same;
+  - the request-blind answer: its check, the join of a group's answers, the table's two figures, and a catch found only in a drawn item;
   - the three outcomes, decided by c6a alone, and a repository left out;
   - the task owner's observable answers;
   - the review page, whose scripts compile with node, and the logic of its bar, run with node.
 
-  The whole suite has 152 tests, which pass. pyright reports 0 errors. The acceptance validator holds every premise, `git diff acceptance-v2 -- acceptance/` is empty, and `cotejo-bench validate` gives 41 of 41. The estimate's and the defects study's code and tests have no diff from their tags.
+  The whole suite has 156 tests, which pass. pyright reports 0 errors. The acceptance validator holds every premise, `git diff acceptance-v2 -- acceptance/` is empty, and `cotejo-bench validate` gives 41 of 41. The estimate's and the defects study's code and tests have no diff from their tags.
 - **Cotejo's own sessions.** Its project folder was linked alone into a scratch folder outside the repository, so that no other repository's transcript was opened.
   - `count` found 15 session files, none in the estimate's copy. `copy` kept the 5 that started after the estimate's cut-off: 414 files and 79.5 MB, which matched their manifest. It left out the 10 that started before. Read up to the copy's cut-off, the 5 sessions have 29 delivery turns. `items` wrote 28 items, 1 with the follow-up in the next session, in 1 batch.
   - **First round, before the amendment.** A fresh subagent labeled the whole batch of 28 items with the first prompt: all no problem, with the observable label yes for 10, no for 2 and unclear for 16. Four items were then sent on by a crude rule, only to exercise the steps. `packets` wrote 4 packets, with a median of 36 KB and a largest of 65 KB. Another fresh subagent classified them with the second prompt and found no escaped defect: each follow-up only approved the agent's closing question. It found that most of the person's messages approve a proposal that the packet did not show, which led to the amendment (decision 17).
@@ -168,6 +186,11 @@ No transcript of the corpus was read. The tools were developed on synthetic tran
     - minutes with a comma, and notes with commas, quotes and a line break.
 
     The bar counted 15 of 25 rows, 25.0 minutes, and "c6a: 10 confirmed, 0 to check (reached 10)". The table refused the sheet that the page built, because one no-problem row was answered without its observable label. With that answer added, it gave favorable with c6a's Q = 10, as made up, and Q = 1 for the card typed by hand.
+- **After the second amendment.** No new trial ran. The trials' packets hold no escaped defect, so the new answer would be `n/a` in all of them and would exercise nothing. The tests cover it with made-up classifications. These were run again after the change, with the results given above:
+  - the whole suite and pyright;
+  - the acceptance validator, and the diff of `acceptance/` from `acceptance-v2`;
+  - `cotejo-bench validate`;
+  - the diffs of the earlier studies' code from their tags.
 
 ## 5. Limits
 
@@ -176,5 +199,6 @@ No transcript of the corpus was read. The tools were developed on synthetic tran
 - **The copy reads the first lines of every transcript** under the host's folder, to find each session's root and start, as the estimate's copy did. It reads nothing else.
 - **File names, the next session by time, and the cut-off,** as in the defects study (docs/defects-tools.md §5).
 - **The observable label** approximates c6a's activation from the opening message, read with the agent's message before it. In the trials it was unclear for 2 of 28 items, against 16 of 28 before the amendment.
-- **The prompts have not met a real escaped defect.** The trials ran on Cotejo's own sessions. The answers about c6a, its observation, the baselines and the cards were therefore exercised by the tests and by the made-up classifications.
+- **The prompts have not met a real escaped defect.** The trials ran on Cotejo's own sessions. The answers about c6a, its observation, the baselines, the request-blind run and the cards were therefore exercised by the tests and by the made-up classifications.
+- **The request-blind run is judged, not run.** Like c6a's observation, it is what a reading of the packet and of the repository says such a run would have shown.
 - **Cost.** In the trials, the first classification took about 150,000 tokens for 28 items in the first round and 163,000 in the second. The second classification took about 146,000 and 168,000 for 4 packets, most of it reading. The real counts and their likely cost go to the task owner before each classification starts (§9).

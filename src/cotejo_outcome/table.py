@@ -5,6 +5,11 @@ no-problem rows. Q counts, for each card, the defects that the task owner confir
 baseline and for which they confirm the card; rows that the task owner joins with same_as are one defect.
 The outcome depends on c6a alone: favorable once its Q reaches Q_THRESHOLD, unfavorable when its Q and its
 candidates not yet checked cannot reach it, and inconclusive otherwise.
+
+It also reports, from the classification and deciding nothing, what a request-blind run would have shown:
+of the escaped defects, and of c6a's confirmed catches, each catch counted once as Q counts it, with the
+most open answer of its rows. A catch whose rows hold no packet, as a drawn item has none, is not
+classified.
 """
 
 from __future__ import annotations
@@ -27,6 +32,7 @@ from .order import COLUMNS, FIXED, candidates, load_packets
 __all__ = ["ANSWERS", "compute", "confirmed", "outcome", "read_letters", "read_sheet", "render", "unchecked", "write"]
 
 ANSWERS = {"", "yes", "no", "unclear"}
+CATCH_BLIND = ("yes", "unclear", "no")  # a catch's request-blind answer: the first that any of its rows gives
 
 
 def read_sheet(path: Path, order: list[dict[str, str]], cards: dict[str, cat.Card]) -> list[dict[str, str]]:
@@ -133,13 +139,24 @@ def compute(out: Path, letters: dict[str, str]) -> dict[str, Any]:
     defect_of = roots(rows)
     kinds: dict[str, int] = {}
     counted: set[str] = set()
+    blind_of_catch: dict[str, set[str]] = {}
     for row in rows:
         catch = row["defect"] == "yes" and row["beyond"] == "yes" and C6A in row["cards"].split(";")
+        if catch:
+            blind_of_catch.setdefault(defect_of[row["review_id"]], set()).add(
+                by_group[row["packet"]]["request_blind"] if row["packet"] else "")
         if catch and row["packet"] and defect_of[row["review_id"]] not in counted:
             counted.add(defect_of[row["review_id"]])
             kind = by_group[row["packet"]]["observation_kind"]
             kinds[kind] = kinds.get(kind, 0) + 1
+    catches_blind: dict[str, int] = {}
+    for given in blind_of_catch.values():
+        joined = next((value for value in CATCH_BLIND if value in given), "not classified")
+        catches_blind[joined] = catches_blind.get(joined, 0) + 1
     escaped = [group for group in found if group["escaped_defect"] == "yes"]
+    blind_of_escaped: dict[str, int] = {}
+    for group in escaped:
+        blind_of_escaped[group["request_blind"]] = blind_of_escaped.get(group["request_blind"], 0) + 1
     delivery = {(item["session"], turn) for item in included for turn in item["delivery_turns"]}
     turns_with_defect = {turn_of[packet] for group in escaped for packet in group["packets"]} & delivery
     baseline: dict[str, int] = {}
@@ -178,7 +195,7 @@ def compute(out: Path, letters: dict[str, str]) -> dict[str, Any]:
         "c6a": {"candidates": len(by_card.get(C6A, [])), "q": q.get(C6A, 0), "unchecked": open_.get(C6A, 0),
                 "q_undeclared": undeclared.get(C6A, 0),
                 "rows_answered": sum(1 for row in answered if row["part"] == "c6a"),
-                "kinds": dict(sorted(kinds.items()))},
+                "kinds": dict(sorted(kinds.items())), "request_blind": dict(sorted(catches_blind.items()))},
         "q": dict(sorted(q.items(), key=lambda pair: (-pair[1], pair[0]))),
         "open": {card: value for card, value in sorted(open_.items()) if value},
         "catalog_cards": catalog_cards,
@@ -198,9 +215,11 @@ def compute(out: Path, letters: dict[str, str]) -> dict[str, Any]:
         "escaped_named_c6a": sum(1 for group in escaped if C6A in group["cards"]),
         "turns_with_escaped_defect": len(turns_with_defect),
         "beyond_baseline_of_escaped": baseline, "stronger_baseline_of_beyond": stronger,
+        "request_blind_of_escaped": dict(sorted(blind_of_escaped.items())),
         "descriptions": [{"cards": group["cards"], "beyond_baseline": group["beyond_baseline"],
                           "declared": group["declared"], "observation_kind": group["observation_kind"],
-                          "description": group["description"]} for group in escaped],
+                          "request_blind": group["request_blind"], "description": group["description"]}
+                         for group in escaped],
         "rows": {"total": len(rows), "answered": len(answered), "checked_defects": len(checked),
                  "agree_on_defect": agree},
         "c6a_misses": [row["review_id"] for row in rows if row["part"] == "not-c6a" and row["defect"] == "yes"
@@ -228,6 +247,10 @@ def render(result: dict[str, Any]) -> str:
              f"| {c6a['candidates']} | {c6a['q']} | {c6a['q_undeclared']} | {c6a['rows_answered']} | {c6a['unchecked']} |",
              "", "The kind of observation behind each defect that c6a catches: "
              + (", ".join(f"{kind} {count}" for kind, count in c6a["kinds"].items()) or "none"), "",
+             "Whether a request-blind run would also have shown each defect that c6a catches, from the "
+             "classification: "
+             + (", ".join(f"{key} {count}" for key, count in c6a["request_blind"].items()) or "none")
+             + ". Those it would not have shown are what c6a adds over a check that needs no request.", "",
              "## Reported, deciding nothing", "",
              f"- Delivery turns with an escaped defect, from the classification: "
              f"{share(result['turns_with_escaped_defect'], result['delivery_turns'])}",
@@ -244,6 +267,8 @@ def render(result: dict[str, Any]) -> str:
              "- Stronger baseline of those beyond it: "
              + (", ".join(f"{key} {value}" for key, value in sorted(result["stronger_baseline_of_beyond"].items()))
                 or "none"),
+             "- A request-blind run would have shown, of the escaped defects, from the classification: "
+             + (", ".join(f"{key} {value}" for key, value in result["request_blind_of_escaped"].items()) or "none"),
              "- Cards of the catalog that the classification names: "
              + (", ".join(f"{card} ({item['class']}) candidates {item['candidates']}, Q {item['q']}"
                           for card, item in result["catalog_cards"].items()) or "none"),
@@ -261,7 +286,7 @@ def render(result: dict[str, Any]) -> str:
     for entry in result["descriptions"]:
         lines.append(f"- {entry['description']} (cards: {', '.join(entry['cards']) or 'none'}; observation: "
                      f"{entry['observation_kind']}; declared: {entry['declared']}; beyond the baseline: "
-                     f"{entry['beyond_baseline']})")
+                     f"{entry['beyond_baseline']}; request-blind run: {entry['request_blind']})")
     return "\n".join(lines) + "\n"
 
 

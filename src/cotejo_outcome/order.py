@@ -1,12 +1,15 @@
 """Check the second classification, then fix the order of the task owner's check and its sheet (§6, step 6).
 
-A classification is the defects study's, with c6a among the cards and two more answers: the kind of the
-observation that c6a would have made, and the observation itself or why none follows from the requests.
+A classification is the defects study's, with c6a among the cards and three more answers: the kind of the
+observation that c6a would have made, the observation itself or why none follows from the requests, and
+whether a request-blind run would have shown the defect.
 
 Packets that the classification says hold the same defect form one group, and a group is one row, as in the
 defects study: its answers are the most open ones among its packets, and it names every card that any of
-them names. A group is a candidate of a card when it is an escaped defect, or unclear, beyond the baseline,
-or unclear on it, and names the card. The check holds four parts:
+them names. Its request-blind answer is yes if any of its packets says so, then unclear, then no, so that
+the record never credits c6a with a catch that one of its packets gives to the request-blind run. A group is
+a candidate of a card when it is an escaped defect, or unclear, beyond the baseline, or unclear on it, and
+names the card. The check holds four parts:
 
 1. c6a: every candidate of c6a, in random order;
 2. card: for each card of the catalog with at least Q_THRESHOLD candidates, from the most down, its
@@ -35,12 +38,14 @@ from . import C6A, NO_PROBLEM_DRAW, NOT_C6A_DRAW, Q_THRESHOLD, SEED
 from . import cards as known_cards
 from .items import load_labels, load_metas
 
-__all__ = ["COLUMNS", "FIXED", "KEYS", "KINDS", "build_order", "candidates", "check_classification", "groups",
-           "load_classifications", "load_packets", "write"]
+__all__ = ["BLIND", "BLIND_JOIN", "COLUMNS", "FIXED", "KEYS", "KINDS", "build_order", "candidates",
+           "check_classification", "groups", "load_classifications", "load_packets", "write"]
 
-NEW_KEYS = {"observation_kind", "observation"}
+NEW_KEYS = {"observation_kind", "observation", "request_blind"}
 KEYS = defects_order.KEYS | NEW_KEYS
 KINDS = {"command", "page", "api", "document", "external state", "none"}
+BLIND = {"yes", "no", "unclear"}
+BLIND_JOIN = ("yes", "unclear", "no", "n/a")  # a group's request-blind answer: the first that any packet gives
 COLUMNS = ["review_id", "part", "card", "packet", "item", "group", "classified_cards", "classified_defect",
            "classified_beyond", "classified_observable", "defect", "beyond", "cards", "observable", "same_as",
            "minutes", "notes"]
@@ -56,12 +61,14 @@ def check_classification(meta: dict[str, Any], data: object, cards: dict[str, ca
         return [f"its keys are {sorted(data)}, not {', '.join(sorted(KEYS))}"]
     problems = defects_order.check_classification(
         meta, {key: value for key, value in data.items() if key not in NEW_KEYS}, cards)
-    kind, observation = data["observation_kind"], data["observation"]
+    kind, observation, blind = data["observation_kind"], data["observation"], data["request_blind"]
     if not isinstance(observation, str):
         return problems + ["observation is not a string"]
     if data["escaped_defect"] == "no":
         if kind != "n/a" or observation.strip():
             problems.append("it holds no escaped defect, but answers c6a's observation")
+        if blind != "n/a":
+            problems.append("it holds no escaped defect, but answers the request-blind run")
         return problems
     if kind not in KINDS:
         problems.append(f"observation_kind {kind!r} is not one of {sorted(KINDS)}")
@@ -71,6 +78,8 @@ def check_classification(meta: dict[str, Any], data: object, cards: dict[str, ca
                                                     for item in data["cards"])
     if named and kind == "none":
         problems.append("it names c6a, but says that no observation follows from the requests")
+    if blind not in BLIND:
+        problems.append(f"request_blind {blind!r} is not yes, no or unclear")
     return problems
 
 
@@ -97,7 +106,8 @@ def load_classifications(out: Path, metas: list[dict[str, Any]],
 
 
 def groups(metas: list[dict[str, Any]], classes: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
-    """The defects study's groups, each with the observation of the packet that names c6a, if one does."""
+    """The defects study's groups, each with the observation of the packet that names c6a, if one does, and the
+    most open request-blind answer of its packets."""
     found = defects_order.groups(metas, classes)
     for group in found:
         answers = [classes[packet] for packet in group["packets"]]
@@ -106,6 +116,8 @@ def groups(metas: list[dict[str, Any]], classes: dict[str, dict[str, Any]]) -> l
                   or answers[0])
         group["observation_kind"] = chosen["observation_kind"]
         group["observation"] = chosen["observation"]
+        given = [data["request_blind"] for data in answers]
+        group["request_blind"] = next((value for value in BLIND_JOIN if value in given), given[0])
     return found
 
 

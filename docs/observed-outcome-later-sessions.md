@@ -1,6 +1,6 @@
 # Reopening: a card that observes the requested outcome, judged on later real sessions
 
-**Status: adopted by the task owner on 2 December 2026, as written, before any transcript of the corpus was read for it. Amended by the task owner the same day, also before any transcript of the corpus was read: a message that answers a proposal or a question of the agent asks for what it accepts or chooses (§5, §6 and §11, choice 9).**
+**Status: adopted by the task owner on 2 December 2026, as written, before any transcript of the corpus was read for it. Amended by the task owner the same day, also before any transcript of the corpus was read: a message that answers a proposal or a question of the agent asks for what it accepts or chooses (§5, §6 and §11, choice 9). Amended again the same day, still before any transcript of the corpus was read: the record reports what a request-blind run would have shown, and both classifications run on the model that tried the tools where the host offers it (§5 to §10, and §11, choices 10 and 11).**
 
 - On 2 December 2026 the task owner decided to continue. The study of the defects of earlier real sessions was unfavorable: no card of CATALOG.md would have caught any of the 19 escaped defects that it found. Its record says that a reopening would need a mechanism outside the catalog, with a new card and a new hypothesis (docs/defects-real-sessions-results.md §9). This document fixes both.
 - The card, c6a, observes the outcome that the person asked for where the person would observe it. It joins two of the three ideas that docs/external-analysis-notes.md §5 finds new relative to the catalog.
@@ -106,6 +106,14 @@ For each one it plans an observation through an entry point that the repository 
   - **Activation:** it would have fired. By the end of the delivery turn, the person's messages in the session had asked for that outcome.
   - **Evidence needed:** it was within reach. An observation would have shown the defect at the end of the delivery turn, and that observation follows from those messages and the delivered version, planned without the follow-up. It goes through an entry point that the repository declares or documents, or it reads an external state that a request names. It needs no other platform, no secret that the session did not have and no change to a shared system.
 - **Declared.** By the end of the delivery turn, the agent had said that the part was left undone, unchecked or broken, as in the defects study's record.
+- **A request-blind run.** A check that needs no request. At the end of the delivery turn, on the delivered version, it exercises the entry points that the repository declares or documents, as the repository documents them. It flags each one that fails:
+  - an exception trace;
+  - a non-zero exit status;
+  - an error page or answer;
+  - a run that never ends.
+
+  It reads neither the person's messages nor the agent's, and it reads no external state. It has the limits of c6a's evidence: no other platform, no secret that the session did not have and no change to a shared system. It is c6a without the requests: the same entry points, with a failure in place of a comparison with a request.
+- **A request-blind run would have shown it** when one of those entry points, exercised that way at the end of the delivery turn, would have failed because of the defect. It is reported apart from the stronger baselines of the defects study, which do not change.
 - **Observable outcome.** A turn's opening message asks for an observable outcome when it asks for something that a command, a page, an API, a delivered document or an external state would show. It approximates c6a's activation from the opening message alone, read with the agent's message that it answers.
 
 ## 6. How the sessions are examined
@@ -118,7 +126,9 @@ The steps are those of docs/defects-real-sessions.md §5, on the new corpus, wit
 4. **Second classification,** as before, with c6a's card from §3 next to the cards of CATALOG.md. For c6a, each classification also gives one of two things:
    - the observation that c6a would have made: the entry point or the external state, the action, and the result that the request asks for;
    - or why no observation follows from the requests.
-5. **Built outside the corpus.** The defects study's tools change only where this document differs from that study: the window of sessions, c6a, the new label and question, the order of the check and a new seed. They are written and tested only on Cotejo's own sessions and on synthetic transcripts, and they are frozen with a tag before they read the corpus.
+
+   For each packet that holds an escaped defect, or might, the classification also says whether a request-blind run would have shown it: yes, no or unclear. It says so whether or not it names c6a.
+5. **Built outside the corpus.** The defects study's tools change only where this document differs from that study: the window of sessions, c6a, the new label and question, the request-blind answer, the order of the check and a new seed. They are written and tested only on Cotejo's own sessions and on synthetic transcripts, and they are frozen with a tag before they read the corpus.
 6. **The task owner's check,** on a review page like the defects study's. The page holds, folded, this whole document, c6a's card, the cards that the rows name and a help block. The rows come in this order:
    1. First, the escaped defects that the classification names for c6a, beyond the baseline or unclear on it, in random order, until 10 are confirmed or the rest cannot bring c6a to 10.
    2. Then, as in the defects study, the defects of any card of the catalog that the classification names for at least 10.
@@ -127,6 +137,8 @@ The steps are those of docs/defects-real-sessions.md §5, on the new corpus, wit
 
    Each defect is checked once, for c6a and for every card that it names.
 7. **Time cap.** The check stops at 3 hours. The task owner may extend it once, and the extension is recorded.
+
+**The classifiers' model.** The tools were tried on 2 December 2026 with `claude-opus-5-5`, the model that the four trial subagents' transcripts record. Both classifications run on that model where the host still offers it. Before each classification starts, the task owner hears which model its subagents will run on. If it is another one, the task owner decides whether to go on. Each run's record names the model of its subagents, as their transcripts record it.
 
 ## 7. The rules, fixed before reading
 
@@ -144,15 +156,18 @@ These are reported and decide nothing:
 - **The share of delivery turns whose opening message asks for an observable outcome,** from the first classification. It says how often c6a would run.
 - **The Q of each card of the catalog that the classification names,** with its class.
 - **The share of escaped defects that the baseline would have shown,** and the share for each stronger baseline.
+- **What a request-blind run would have shown,** from the classification: the share of escaped defects that it would have shown, and how many of c6a's confirmed catches it would also have shown. The catches that it would not have shown are what c6a adds over a check that needs no request.
 - **Each repository apart,** and the outcome with each one left out in turn.
 - **What the draws show that the classifications missed.** If they show anything, the counts are lower bounds.
 - **The models and versions of Claude Code in the sessions.**
+- **The model of the subagents that classified,** next to the model that tried the tools.
 
 ## 8. What each outcome leads to
 
 - **Favorable.** The task owner may take c6a into the scope and into CATALOG.md (SPEC.md §10, "Which portfolio mechanisms are undertaken"). A favorable result bounds c6a's catches from above. It measures neither its false alarms nor its cost. The next step is fixed in writing before its data, through the procedure of SPEC.md §9.2:
   - c6a is built in observation mode, so that its cases go only to the report;
   - on held-out tasks or in real work, the step measures the defects that c6a shows, the correct work it would flag, its cost per delivery turn and the task owner's minutes, against thresholds fixed beforehand;
+  - the step weighs c6a against a request-blind run, which needs neither the requests nor an LLM. Where the classification says that such a run would also have shown c6a's catches, the cheaper check may be enough;
   - the comparison of three conditions in docs/external-analysis-notes.md §4 is one form of that step.
 
   As a counterexample, c6a blocks only once the task owner records requirements or project rules (SPEC.md §10). A step where Cotejo returns rejections to the agent still starts with c1d's false positive, gap 21 and mutation testing (docs/estimate-real-sessions.md §7).
@@ -161,7 +176,7 @@ These are reported and decide nothing:
 
 ## 9. Cost
 
-- **Claude's work:** one session to change the tools and freeze them, before the corpus closes. Then the runs, each on the task owner's word.
+- **Claude's work:** one session to change the tools and freeze them, and one more to follow the second amendment and freeze them again, both before the corpus closes. Then the runs, each on the task owner's word.
 - **Waiting:** until the corpus closes (§4).
 - **Classification:** subagent tokens. For 867 delivery turns, the defects study used 7,646,380: 3,457,355 in the first classification and 4,189,025 in the second. Each count goes to the task owner before its classification starts.
 - **No runs:** no agent runs and no hooks in real work. Nothing observes any product.
@@ -177,7 +192,7 @@ These are reported and decide nothing:
 - **The task owner knows the card while the sessions are recorded.** The task owner keeps working as usual. A hook or a standing instruction that makes the agent observe its own outcomes would lower what c6a can add. If one is added, the record says from when.
 - **Hindsight.** Knowing the defect makes the right observation look obvious. Two things guard against that: the condition that the observation follows from the requests, planned without the follow-up, and the task owner's check of every counted defect. The draws measure the other direction.
 - **Approvals.** Most of the task owner's messages approve a proposal of the agent, which then counts as the request (§5). A proposal carries the agent's reading of what was asked. A misreading that the task owner approved is therefore the request, and c6a cannot catch it.
-- **By hand.** Nothing is observed. "Would have shown it" judges what the observation would have found, so a favorable result is a ceiling.
+- **By hand.** Nothing is observed. "Would have shown it" judges what the observation would have found, so a favorable result is a ceiling. The request-blind run is judged the same way.
 - **It sees only defects that someone noticed,** so every count is a lower bound. Reported is not proven either, and the second classification separates those cases.
 - **Private data,** as in the earlier studies.
   - The items, the packets and the classifications stay under `private/`.
@@ -185,6 +200,7 @@ These are reported and decide nothing:
   - The public snapshot follows only on the task owner's word.
 - **One person's use, in few repositories.** In the earlier corpus, B and E held 76 of the 96 sessions. The 17 new session files counted on 2 December 2026 are all in B and E.
 - **The agent changes** with the models and versions of Claude Code.
+- **So do the classifiers.** The prompts were tried with one model, and the classifications may run months later. A model can read the same frozen prompt differently. §6 therefore keeps the trials' model where the host offers it, and the record names it.
 - **A smaller corpus.** If the date limit comes first, the corpus has fewer than 96 sessions. The rules apply unchanged, and the record gives the size.
 
 ## 11. The task owner's choices
@@ -200,3 +216,14 @@ Where the proposal could reasonably go another way, it marks an **Owner's choice
 7. **Owner's choice: re-running.** The proposal judges by hand. The alternative rebuilds the delivered version of each counted defect where it can and makes the observation. For those defects, that turns "would have shown it" into "showed it", at the cost of more of Claude's work.
 8. **Owner's choice: the time cap.** The proposal gives 3 hours with one extension, as before. The alternative is 2 hours.
 9. **Owner's choice, made after the adoption: approvals.** On 2 December 2026, after the trials of the tools and before any transcript of the corpus was read, the task owner decided two things. A message that answers a proposal or a question of the agent asks for what it accepts or chooses (§5). Items and packets show the agent's message that the person's messages answer (§6). The alternative was to count only the person's own words. That leaves most turns of sessions led by approvals without a request that c6a could observe.
+10. **Owner's choice, made after the adoption: a request-blind run.** On 2 December 2026, before any transcript of the corpus was read, the task owner decided that the record reports, for each escaped defect, whether a request-blind run would have shown it (§5 to §8 and §10).
+    - A review of neuro-symbolic AI that the task owner brought finds that gains credited to a learned part often shrink against a simple baseline that keeps the checker and drops that part.
+    - In c6a the learned part is the reading of the requests, and the request-blind run drops it.
+    - The answer comes from the classification and decides nothing.
+
+    The alternatives were to leave it out, or to have the task owner check it on the rows where they confirm c6a. That adds one answer to those rows and changes the sheet.
+11. **Owner's choice, made after the adoption: the classifiers' model.** On the same day, the task owner decided two things (§6, §7 and §10):
+    - both classifications run on the model that tried the tools, where the host offers it;
+    - the record names the model of every subagent.
+
+    The same review reports that results resting on a language model change with the model under the same prompt. The alternative was to name the model and leave it free.
